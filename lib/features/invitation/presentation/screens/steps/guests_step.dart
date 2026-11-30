@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../../config/locale/l10n_context.dart';
 import '../../../../../core/core.dart';
 import '../../../../guest_groups/presentation/widgets/group_picker_sheet.dart';
-import '../../../data/models/invitation_draft_model.dart';
+import '../../../domain/entities/guest_info.dart';
 import '../../cubit/invitation_cubit.dart';
 import '../../cubit/invitation_state.dart';
 import '../../widgets/guests/duplicate_guests_dialog.dart';
@@ -35,7 +35,7 @@ class _GuestsStepState extends State<GuestsStep> {
     final group = await showGroupPickerSheet(context);
     if (group == null || !mounted) return;
     final added = cubit.addSavedGuests([
-      for (final guest in group.guests) GuestInfoModel(name: guest.name, phone: guest.phone ?? ''),
+      for (final guest in group.guests) GuestInfo(name: guest.name, phone: guest.phone ?? ''),
     ]);
     AppSnackBar.showSuccess(context, message: context.tr('groups_added', {'count': added}));
   }

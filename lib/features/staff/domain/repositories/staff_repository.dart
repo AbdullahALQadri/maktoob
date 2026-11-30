@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import '../../../../core/error/failures.dart';
+import '../entities/staff_detail_entities.dart';
 import '../entities/staff_entities.dart';
 
 typedef StaffResult<T> = Future<Either<Failure, T>>;
@@ -24,6 +25,9 @@ abstract class StaffRepository {
   /// The reason is shown to the client.
   StaffResult<Unit> reject(int id, String reason);
 
-  StaffResult<List<StaffClientRow>> clients({String search = ''});
-  StaffResult<List<StaffEventRow>> events({String search = ''});
+  /// A page of the list; [StaffRows.hasMore] says whether another follows.
+  StaffResult<StaffRows<StaffClientRow>> clients({String search = '', int page = 1});
+  StaffResult<StaffRows<StaffEventRow>> events({String search = '', int page = 1});
+  StaffResult<StaffClientDetail> client(int id);
+  StaffResult<StaffEventDetail> event(int id);
 }

@@ -35,7 +35,7 @@ class _TermsAcceptanceScreenState extends State<TermsAcceptanceScreen> {
       builder: (context, state) {
         final busy = state is AuthLoading;
         return Scaffold(
-          backgroundColor: AppColors.surfaceBg,
+          backgroundColor: context.scaffoldBg,
           body: SafeArea(
             child: ListView(
               padding: const EdgeInsetsDirectional.all(AppSpacing.lg),

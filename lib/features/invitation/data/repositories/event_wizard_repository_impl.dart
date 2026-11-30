@@ -7,13 +7,16 @@ import '../../../../core/error/institution_errors.dart';
 import '../../../../core/error/repository_guard.dart';
 import '../../domain/entities/wizard_results.dart';
 import '../../domain/repositories/event_wizard_repository.dart';
-import '../models/event_type_fields_models.dart';
-import '../models/event_type_model.dart';
-import '../models/extra_service_model.dart';
-import '../models/invitation_draft_model.dart';
-import '../models/package_model.dart';
-import '../models/template_venue_models.dart';
+import '../../domain/entities/event_type_fields.dart';
+import '../../domain/entities/extra_service.dart';
+import '../../domain/entities/guest_info.dart';
+import '../../domain/entities/template_venue.dart';
 import 'wizard_parsers.dart';
+import '../models/event_type_fields_json.dart';
+import '../models/event_type_json.dart';
+import '../models/extra_service_json.dart';
+import '../models/wizard_package_json.dart';
+import '../models/template_venue_json.dart';
 
 class EventWizardRepositoryImpl implements EventWizardRepository {
   EventWizardRepositoryImpl(this._api);
@@ -29,21 +32,21 @@ class EventWizardRepositoryImpl implements EventWizardRepository {
   WizardResult<WizardCatalogue> catalogue() => guardCall(() async {
         final data = _data(await _api.getEventTypes());
         return WizardCatalogue(
-          types: _maps(data['event_types']).map(EventTypeModel.fromJson).toList(),
+          types: _maps(data['event_types']).map(EventTypeJson.fromJson).toList(),
           // Absent on older backends.
-          groups: _maps(data['groups']).map(EventTypeGroupModel.fromJson).toList(),
+          groups: _maps(data['groups']).map(EventTypeGroupJson.fromJson).toList(),
         );
       });
 
   @override
-  WizardResult<List<TemplateModel>> templates(int eventTypeId) => guardCall(() async {
+  WizardResult<List<DesignTemplate>> templates(int eventTypeId) => guardCall(() async {
         final data = _data(await _api.getTemplatesForEventType(eventTypeId));
-        return _maps(data['templates']).map(TemplateModel.fromJson).toList();
+        return _maps(data['templates']).map(DesignTemplateJson.fromJson).toList();
       });
 
   @override
   WizardResult<List<EventTypeFormField>> typeFields(int eventTypeId) => guardCall(() async {
-        return EventTypeFormField.listFromJson(_data(await _api.getAiFormFields(eventTypeId))['fields']);
+        return EventTypeFormFieldJson.listFromJson(_data(await _api.getAiFormFields(eventTypeId))['fields']);
       });
 
   @override
@@ -86,7 +89,7 @@ class EventWizardRepositoryImpl implements EventWizardRepository {
       ));
 
   @override
-  WizardResult<Unit> saveGuests(int eventId, List<GuestInfoModel> guests) => _done(
+  WizardResult<Unit> saveGuests(int eventId, List<GuestInfo> guests) => _done(
         () => _api.addManualGuests(eventId, [for (final g in guests) {'name': g.name, 'phone': g.phone}]),
       );
 
@@ -111,8 +114,8 @@ class EventWizardRepositoryImpl implements EventWizardRepository {
       );
 
   @override
-  WizardResult<List<ExtraServiceModel>> services(int eventId) => guardCall(() async {
-        return _maps(_data(await _api.getExtraServices(eventId))['services']).map(ExtraServiceModel.fromJson).toList();
+  WizardResult<List<ExtraService>> services(int eventId) => guardCall(() async {
+        return _maps(_data(await _api.getExtraServices(eventId))['services']).map(ExtraServiceJson.fromJson).toList();
       });
 
   @override
@@ -120,12 +123,14 @@ class EventWizardRepositoryImpl implements EventWizardRepository {
       _done(() => _api.saveExtraServices(eventId, serviceIds, options: levels));
 
   @override
-  WizardResult<WizardPackages> packages(int eventId) => guardCall(() async {
-        final data = _data(await _api.getPackages(eventId));
+  WizardResult<WizardPackages> packages(int? eventId, {int? institutionId}) => guardCall(() async {
+        final data = _data(await _api.getPackages(eventId, institutionId: institutionId));
         return WizardPackages(
-          packages: _maps(data['packages']).map(PackageModel.fromJson).toList(),
+          packages: _maps(data['packages']).map(WizardPackageJson.fromJson).toList(),
           freeTrialAvailable: data['free_trial_available'] as bool? ?? true,
           suggestedPackageId: parseInt(data['suggested_package_id']),
+          selectedPackageId: parseInt(data['selected_package_id']),
+          customSelected: data['is_custom_package'] == true,
         );
       });
 

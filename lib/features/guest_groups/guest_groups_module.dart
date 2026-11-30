@@ -18,5 +18,6 @@ void registerGuestGroupsModule(GetIt sl) {
     ..registerLazySingleton(() => CreateGuestGroupUseCase(sl()))
     ..registerLazySingleton(() => ChangeGuestGroupUseCase(sl()))
     ..registerLazySingleton(() => DeleteGuestGroupUseCase(sl()))
+    ..registerLazySingleton(() => ImportGuestGroupFileUseCase(sl()))
     ..registerFactory(() => GuestGroupsCubit(getGroups: sl(), createGroup: sl()));
 }

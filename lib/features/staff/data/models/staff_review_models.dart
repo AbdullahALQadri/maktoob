@@ -31,6 +31,7 @@ class StaffReviewModels {
     final map = _map(json);
     final owner = _map(map['owner']);
     final documents = map['documents'];
+    final methods = map['payment_methods'];
     return StaffInstitution(
       id: _int(map['id']),
       status: '${map['status'] ?? 'pending'}',
@@ -60,6 +61,16 @@ class StaffReviewModels {
             ),
       ],
       rejectionReason: _text(map['rejection_reason']),
+      suspensionReason: _text(map['suspension_reason']),
+      pendingChanges: {
+        for (final entry in _map(map['pending_changes']).entries)
+          if (_text(entry.value) != null) entry.key: _text(entry.value)!,
+      },
+      pendingLogo: map['pending_logo'] == true,
+      discountPercent: double.tryParse('${map['discount_percent'] ?? ''}') ?? 0,
+      credits: _int(map['invitation_credits']),
+      adminNotes: _text(map['admin_notes']),
+      paymentMethods: [for (final method in methods is List ? methods : const []) '$method'],
     );
   }
 

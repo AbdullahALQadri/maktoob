@@ -20,26 +20,26 @@ class TypeFieldLabel extends StatelessWidget {
               const TextSpan(text: ' *', style: TextStyle(color: AppColors.red500)),
           ],
         ),
-        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.gray500),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.iconSecondary),
       ),
     );
   }
 }
 
-InputDecoration _decoration(String hint) {
+InputDecoration _decoration(BuildContext context, String hint) {
   OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
         borderRadius: AppSpacing.borderRadiusLg,
         borderSide: BorderSide(color: c, width: w),
       );
   return InputDecoration(
     hintText: hint,
-    hintStyle: const TextStyle(color: AppColors.gray400, fontSize: 13),
+    hintStyle: TextStyle(color: context.hintColor, fontSize: 13),
     filled: true,
-    fillColor: AppColors.surfaceBg,
+    fillColor: context.themeSurface,
     isDense: true,
     contentPadding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 14),
-    border: border(AppColors.gray200),
-    enabledBorder: border(AppColors.gray200),
+    border: border(context.borderColor),
+    enabledBorder: border(context.borderColor),
     focusedBorder: border(AppColors.primaryColor, 1.5),
   );
 }
@@ -72,7 +72,7 @@ class TypeFieldText extends StatelessWidget {
           ? TextInputType.number
           : (isMultiline ? TextInputType.multiline : TextInputType.text),
       style: const TextStyle(fontSize: 14),
-      decoration: _decoration(hint),
+      decoration: _decoration(context, hint),
     );
   }
 }
@@ -103,7 +103,7 @@ class TypeFieldSelect extends StatelessWidget {
       isExpanded: true,
       dropdownColor: AppColors.white,
       borderRadius: AppSpacing.borderRadiusLg,
-      decoration: _decoration(hint.isNotEmpty ? hint : (l?.translate('wizard_select_option') ?? 'اختر')),
+      decoration: _decoration(context, hint.isNotEmpty ? hint : (l?.translate('wizard_select_option') ?? 'اختر')),
       items: [
         for (final o in field.options)
           DropdownMenuItem(
@@ -143,7 +143,7 @@ class TypeFieldOption extends StatelessWidget {
         padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: selected ? AppColors.primaryColor : AppColors.gray400),
+            Icon(icon, size: 22, color: selected ? AppColors.primaryColor : context.hintColor),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(label, style: TextStyle(fontSize: 14, color: context.textPrimary)),

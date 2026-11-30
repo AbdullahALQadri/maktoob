@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/core.dart';
-import '../../data/models/invitation_draft_model.dart';
+import '../../domain/entities/guest_info.dart';
 import '../cubit/invitation_cubit.dart';
 
 class GuestListHeader extends StatelessWidget {
@@ -68,7 +68,7 @@ class GuestListHeader extends StatelessWidget {
 
 
 class GuestListItem extends StatelessWidget {
-  final GuestInfoModel guest;
+  final GuestInfo guest;
   final AppLocalizations? l;
 
   const GuestListItem({super.key, required this.guest, this.l});

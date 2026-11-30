@@ -37,13 +37,7 @@ class _ResetPasswordFormCardState extends State<ResetPasswordFormCard> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 30,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
       ),
       child: Form(
         key: widget.formKey,

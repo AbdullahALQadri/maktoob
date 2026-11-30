@@ -41,7 +41,7 @@ class EventTypeTrigger extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.gray200),
+          border: Border.all(color: context.borderColor),
         ),
         child: Row(
           children: [
@@ -57,7 +57,7 @@ class EventTypeTrigger extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: hasSelection ? context.textPrimary : AppColors.gray400,
+                  color: hasSelection ? context.textPrimary : context.hintColor,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -73,14 +73,14 @@ class EventTypeTrigger extends StatelessWidget {
                 ),
               )
             else
-              Icon(Icons.expand_more_rounded, color: AppColors.gray500),
+              Icon(Icons.expand_more_rounded, color: context.iconSecondary),
           ],
         ),
       ),
     );
   }
 
-  IconData _iconFor(EventTypeModel? type) {
+  IconData _iconFor(EventType? type) {
     if (type == null) return Icons.event_outlined;
     if (type.isCustom) return Icons.more_horiz_rounded;
     final n = type.name.toLowerCase();
@@ -130,7 +130,7 @@ class EventTypeTrigger extends StatelessWidget {
                         width: 36,
                         height: 4,
                         decoration: BoxDecoration(
-                          color: AppColors.gray300,
+                          color: context.borderColor,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),

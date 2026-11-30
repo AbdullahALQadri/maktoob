@@ -2,28 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../config/locale/l10n_context.dart';
-import '../../../../core/usecases/usecase.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../injection_container.dart' as di;
 import '../../domain/entities/staff_review_entities.dart';
+import '../../domain/usecases/staff_detail_usecases.dart';
 import '../../domain/usecases/staff_review_usecases.dart';
 import '../cubit/staff_item_cubit.dart';
 import '../cubit/staff_load_cubit.dart';
 import '../widgets/staff_facts.dart';
 import '../widgets/staff_file_viewer.dart';
+import '../widgets/staff_institution_actions.dart';
 import '../widgets/staff_page.dart';
 import 'staff_review_scaffold.dart';
 
 typedef _Queue = StaffLoadCubit<List<StaffInstitution>>;
 
-/// The institutions waiting for approval.
+/// The institutions, by state: the ones waiting first.
 class StaffInstitutionsScreen extends StatelessWidget {
   const StaffInstitutionsScreen({super.key});
 
   static Route<void> route() => MaterialPageRoute(
         settings: const RouteSettings(name: '/r/staff-institutions'),
         builder: (_) => BlocProvider<_Queue>(
-          create: (_) => _Queue((_) => di.sl<GetStaffInstitutionsUseCase>()(const NoParams()))..load(),
+          create: (_) => _Queue(di.sl<GetStaffInstitutionsUseCase>().call)..load('pending'),
           child: const StaffInstitutionsScreen(),
         ),
       );
@@ -45,10 +46,15 @@ class StaffInstitutionsScreen extends StatelessWidget {
           onRefresh: context.read<_Queue>().load,
           rows: state.value ?? const [],
           emptyText: context.tr('staff_institutions_empty'),
+          header: _StatusFilter(onPick: context.read<_Queue>().load),
           rowBuilder: (context, institution) => StaffRowCard(
             key: Key('staff_institution_${institution.id}'),
             title: institution.name,
-            lines: [institution.ownerName, institution.ownerPhone],
+            lines: [
+              institution.ownerName,
+              institution.ownerPhone,
+              context.tr('staff_institution_status_${institution.status}'),
+            ],
             trailing: Icon(Icons.chevron_right, color: context.textSecondary),
             onTap: () => _open(context, institution),
           ),
@@ -82,6 +88,7 @@ class StaffInstitutionScreen extends StatelessWidget {
       isPending: (institution) => institution.isPending,
       confirmKey: 'staff_institution_confirm',
       builder: (context, institution) => [
+        StaffFact('staff_event_status', context.tr('staff_institution_status_${institution.status}')),
         StaffFact('staff_institution_name', institution.nameAr),
         StaffFact('staff_institution_name_en', institution.nameEn, ltr: true),
         StaffFact('staff_institution_trade', institution.tradeName),
@@ -139,6 +146,52 @@ class StaffInstitutionScreen extends StatelessWidget {
               StaffFile.institution(institution.id, document.id),
               title: document.name,
             ),
+          ),
+        const SizedBox(height: 8),
+        Builder(
+          builder: (context) {
+            final cubit = context.read<StaffItemCubit<StaffInstitution>>();
+            return StaffInstitutionActions(
+              institution: institution,
+              busy: cubit.state.busy,
+              onChange: (change) => cubit.act(() => di.sl<ChangeStaffInstitutionUseCase>()(change)),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Pending, approved, suspended: which institutions the list shows.
+class _StatusFilter extends StatefulWidget {
+  const _StatusFilter({required this.onPick});
+
+  final void Function(String status) onPick;
+
+  @override
+  State<_StatusFilter> createState() => _StatusFilterState();
+}
+
+class _StatusFilterState extends State<_StatusFilter> {
+  static const _statuses = ['pending', 'approved', 'suspended', 'rejected'];
+  String _status = _statuses.first;
+
+  @override
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final status in _statuses)
+          ChoiceChip(
+            key: Key('staff_institutions_$status'),
+            label: Text(context.tr('staff_institution_status_$status')),
+            selected: status == _status,
+            onSelected: (_) {
+              setState(() => _status = status);
+              widget.onPick(status);
+            },
           ),
       ],
     );

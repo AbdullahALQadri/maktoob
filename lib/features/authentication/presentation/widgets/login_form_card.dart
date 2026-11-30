@@ -11,6 +11,8 @@ import '../cubit/auth_state.dart';
 import '../screens/forgot_password_screen.dart';
 import 'phone_input_card.dart';
 
+part 'forgot_password_link.dart';
+
 /// Login form card with glassmorphism effect.
 class LoginFormCard extends StatefulWidget {
   final VoidCallback? onLoginSuccess;
@@ -124,13 +126,7 @@ class _LoginFormCardState extends State<LoginFormCard> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
-                blurRadius: 30,
-                offset: const Offset(0, 10),
-              ),
-            ],
+            border: Border.all(color: context.borderColor),
           ),
           child: Form(
             key: _formKey,
@@ -202,65 +198,6 @@ class _LoginFormCardState extends State<LoginFormCard> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _ForgotPasswordLink extends StatelessWidget {
-  final VoidCallback? onSuccess;
-
-  const _ForgotPasswordLink({this.onSuccess});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-
-    return Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: AppTextButton(
-        text: t.translate('auth_forgot_password'),
-        size: ButtonSize.small,
-        onPressed: () => _navigateToForgotPassword(context, t),
-      ),
-    );
-  }
-
-  void _navigateToForgotPassword(BuildContext context, AppLocalizations t) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ForgotPasswordScreen(
-          onBack: () => Navigator.pop(context),
-          onSuccess: () {
-            AppSnackBar.showSuccess(
-              context,
-              message: t.translate('auth_password_changed'),
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _LoginButton extends StatelessWidget {
-  final VoidCallback onPressed;
-
-  const _LoginButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-
-    return BlocBuilder<AuthCubit, AuthState>(
-      builder: (context, state) {
-        final isLoading = state is AuthLoading;
-        return PrimaryButton(
-          text: t.translate('auth_sign_in'),
-          onPressed: onPressed,
-          isLoading: isLoading,
-        );
-      },
     );
   }
 }

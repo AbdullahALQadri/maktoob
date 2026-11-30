@@ -6,6 +6,7 @@ import '../../../../core/api/end_points.dart';
 import '../../domain/entities/door_entities.dart';
 import '../models/door_models.dart';
 import 'door_http.dart';
+import '../../domain/entities/door_admin_entities.dart';
 
 export 'door_http.dart';
 
@@ -124,6 +125,6 @@ class DoorRemoteDataSource with _DoorManagementApi, _DoorStaffApi {
     }
   }
 
-  Future<DoorSummaryModel> summary(DoorSession s) async =>
-      DoorSummaryModel.fromJson(_data(await http.request(s, 'GET', '${base(s)}/summary')));
+  Future<DoorSummary> summary(DoorSession s) async =>
+      DoorJson.summary(_data(await http.request(s, 'GET', '${base(s)}/summary')));
 }

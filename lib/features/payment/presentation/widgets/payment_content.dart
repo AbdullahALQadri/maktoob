@@ -24,6 +24,9 @@ class PaymentContent extends StatelessWidget {
   /// The currency the client pays in; null = shekels.
   final PayCurrency? currency;
 
+  /// Shown under the chosen way to pay (the funder's details).
+  final Widget? extra;
+
   const PaymentContent({
     super.key,
     required this.state,
@@ -35,6 +38,7 @@ class PaymentContent extends StatelessWidget {
     required this.onSubmit,
     this.onSkip,
     this.currency,
+    this.extra,
   });
 
   @override
@@ -85,6 +89,7 @@ class PaymentContent extends StatelessWidget {
           const Divider(height: AppSpacing.xl, color: AppColors.gray200),
           PaymentMethodDetails(choice: c, details: details),
           AppSpacing.verticalSpace16,
+          if (extra != null) ...[extra!, AppSpacing.verticalSpace16],
           if (c.method.requiresReceipt) ...[
             UploadAreaWidget(
               selectedFiles: current.selectedFiles,
@@ -125,10 +130,10 @@ class PaymentContent extends StatelessWidget {
           onPressed: onSkip,
           child: Text(
             l.translate('payment_skip'),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: AppColors.gray500,
+              color: context.iconSecondary,
               decoration: TextDecoration.underline,
             ),
           ),

@@ -16,6 +16,8 @@ import 'end_points.dart';
 import 'offline_interceptors.dart';
 import 'status_code.dart';
 
+part 'dio_consumer_errors.dart';
+
 class DioConsumer implements ApiConsumer {
   final Dio client;
   final SecureStorageService _secureStorage = SecureStorageService();
@@ -169,96 +171,6 @@ class DioConsumer implements ApiConsumer {
     }
   }
 
-  // ========== POST REGISTER ==========
-  @override
-  Future postRegister(
-    String path, {
-    Map<String, dynamic>? body,
-    bool formDataIsEnabled = true,
-    Map<String, dynamic>? queryParameters,
-    dynamic params,
-  }) async {
-    try {
-      String? fileName;
-      MultipartFile? imageFile;
-
-      if (params.image != null && params.image.path.isNotEmpty) {
-        fileName = params.image.path.split('/').last;
-        imageFile = await MultipartFile.fromFile(
-          params.image.path,
-          filename: fileName,
-        );
-      }
-
-      FormData formData = FormData.fromMap({
-        "name": params.name,
-        "email": params.email,
-        "phone": params.phone,
-        "password": params.password,
-        "password_confirmation": params.password,
-        "avatar": ?imageFile,
-      });
-
-      final response = await client.post(
-        path,
-        queryParameters: queryParameters,
-        options: Options(
-          headers: {
-            "Accept": "application/json",
-            "Content-Type": "multipart/form-data",
-          },
-        ),
-        data: formData,
-      );
-      return _handleResponseAsJson(response);
-    } on DioException catch (error) {
-      _handleDioError(error);
-    }
-  }
-
-  // ========== CREATE SERVICE ==========
-  @override
-  Future postCreateService(
-    String path, {
-    Map<String, dynamic>? body,
-    Map<String, dynamic>? queryParameters,
-    params,
-  }) async {
-    try {
-      String? fileName;
-      MultipartFile? imageFile;
-
-      if (params.image != null && params.image.path.isNotEmpty) {
-        fileName = params.image.path.split('/').last;
-        imageFile = await MultipartFile.fromFile(
-          params.image.path,
-          filename: fileName,
-        );
-      }
-
-      FormData formData = FormData.fromMap({
-        ...?body,
-        "image": ?imageFile,
-      });
-
-      final headers = await _getHeaders();
-      final response = await client.post(
-        path,
-        queryParameters: queryParameters,
-        options: Options(
-          headers: {
-            ...headers,
-            "Content-Type": "multipart/form-data",
-          },
-        ),
-        data: formData,
-      );
-      return _handleResponseAsJson(response);
-    } on DioException catch (error) {
-      _handleDioError(error);
-    }
-  }
-
   // ========== PUT ==========
   @override
   Future put(
@@ -318,95 +230,5 @@ class DioConsumer implements ApiConsumer {
       }
     });
     return out;
-  }
-
-  dynamic _handleDioError(DioException error) {
-    switch (error.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.transformTimeout:
-        throw const FetchDataException();
-
-      case DioExceptionType.badResponse:
-        final statusCode = error.response?.statusCode;
-        final responseData = error.response?.data;
-
-        String? message;
-        String? errorCode;
-        var fieldErrors = const <String, List<String>>{};
-        var blockers = const <String>[];
-        if (responseData != null) {
-          try {
-            final json = jsonDecode(responseData.toString());
-            message = json['message'] as String?;
-            errorCode = json['code']?.toString();
-
-            // Laravel 422 responses carry per-field details under 'errors'
-            // (e.g. {amount: ["The amount field is required."]}). Surface the
-            // first error of each field so the actual validation failure is
-            // visible instead of the generic "The given data was invalid."
-            final errors = json['errors'];
-            fieldErrors = parseValidationErrors(errors);
-            final rawBlockers = json['blockers'];
-            if (rawBlockers is List) {
-              blockers = rawBlockers.map((b) => b.toString()).toList();
-            }
-            if (errors is Map && errors.isNotEmpty) {
-              final parts = <String>[];
-              errors.forEach((_, value) {
-                if (value is List && value.isNotEmpty) {
-                  parts.add(value.first.toString());
-                } else if (value != null) {
-                  parts.add(value.toString());
-                }
-              });
-              if (parts.isNotEmpty) {
-                message = [
-                  if (message != null && message.isNotEmpty) message,
-                  ...parts,
-                ].join('\n');
-              }
-            }
-          } catch (_) {}
-        }
-
-        switch (statusCode) {
-          case StatusCode.badRequest:
-            throw BadRequestException(message: message);
-          case StatusCode.forbidden:
-            if (errorCode == 'institution_not_approved') {
-              throw InstitutionNotApprovedException(message: message);
-            }
-            throw UnauthorizedException(message: message);
-          case StatusCode.unauthorized:
-            throw UnauthorizedException(message: message);
-          case StatusCode.notFound:
-            throw NotFoundException(message: message);
-          case StatusCode.conflict:
-            throw ConflictException(message: message);
-          case StatusCode.unprocessableEntity:
-            throw ValidationException(
-              message: message,
-              code: statusCode,
-              errors: fieldErrors,
-              blockers: blockers,
-            );
-          case StatusCode.internalServerError:
-            throw InternalServerErrorException(message: message);
-          default:
-            throw ServerException(message: message ?? "Unexpected error: $statusCode");
-        }
-
-      case DioExceptionType.cancel:
-        throw const RequestCancelledException();
-
-      case DioExceptionType.unknown:
-      case DioExceptionType.connectionError:
-        throw const NoInternetConnectionException();
-
-      case DioExceptionType.badCertificate:
-        throw const ServerException(message: "Invalid certificate");
-    }
   }
 }

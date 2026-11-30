@@ -43,14 +43,7 @@ class InvoiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.gray200),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 18,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          border: Border.all(color: context.borderColor),
         ),
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -75,7 +68,7 @@ class InvoiceCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            Container(height: 1, color: AppColors.gray200),
+            Container(height: 1, color: context.borderColor),
             const SizedBox(height: 16),
             if (isLoading)
               const InvoiceSummarySkeleton()
@@ -106,7 +99,7 @@ class InvoiceCard extends StatelessWidget {
               ] else
                 const SizedBox(height: 2),
               CustomPaint(
-                painter: DashedLinePainter(color: AppColors.gray200),
+                painter: DashedLinePainter(color: context.borderColor),
                 child: const SizedBox(height: 1, width: double.infinity),
               ),
               const SizedBox(height: 16),

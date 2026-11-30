@@ -84,15 +84,15 @@ class _DoorHubScreenState extends State<DoorHubScreen> {
           return ListView(
             padding: const EdgeInsetsDirectional.all(AppSpacing.md),
             children: [
-              Text(t.translate('door_hub_desc'), style: const TextStyle(color: AppColors.gray700, height: 1.5)),
+              Text(t.translate('door_hub_desc'), style: TextStyle(color: context.textTertiary, height: 1.5)),
               AppSpacing.verticalSpace16,
               Center(
                 child: Container(
                   padding: const EdgeInsetsDirectional.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: context.cardBg,
                     borderRadius: AppSpacing.borderRadiusLg,
-                    border: Border.all(color: AppColors.gray200),
+                    border: Border.all(color: context.borderColor),
                   ),
                   child: QrImageView(
                     key: const Key('door_hub_qr'),
@@ -144,14 +144,15 @@ class _DoorHubScreenState extends State<DoorHubScreen> {
 class _Line extends StatelessWidget {
   final IconData icon;
   final String text;
-  final Color color;
+  /// Null = the theme's quiet text colour.
+  final Color? color;
   final bool strong;
   final bool ltr;
 
   const _Line({
     required this.icon,
     required this.text,
-    this.color = AppColors.gray700,
+    this.color,
     this.strong = false,
     this.ltr = false,
   });
@@ -162,13 +163,13 @@ class _Line extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: AppSpacing.iconMd, color: color),
+        Icon(icon, size: AppSpacing.iconMd, color: color ?? context.textTertiary),
         AppSpacing.horizontalSpace8,
         Expanded(
           child: Text(
             text,
             textDirection: ltr ? TextDirection.ltr : null,
-            style: TextStyle(color: color, fontWeight: strong ? FontWeight.w700 : FontWeight.w400, height: 1.4),
+            style: TextStyle(color: color ?? context.textTertiary, fontWeight: strong ? FontWeight.w700 : FontWeight.w400, height: 1.4),
           ),
         ),
       ],

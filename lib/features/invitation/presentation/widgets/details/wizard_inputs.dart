@@ -55,7 +55,7 @@ class WizardTextField extends StatelessWidget {
       decoration: InputDecoration(
         hintText: hintText,
         hintStyle: TextStyle(
-          color: AppColors.gray400,
+          color: context.hintColor,
           fontSize: 14,
         ),
         filled: true,
@@ -67,12 +67,12 @@ class WizardTextField extends StatelessWidget {
         prefixIcon: prefixIcon != null
             ? Padding(
                 padding: const EdgeInsetsDirectional.only(start: 12, end: 4),
-                child: Icon(prefixIcon, color: AppColors.gray500, size: 22),
+                child: Icon(prefixIcon, color: context.iconSecondary, size: 22),
               )
             : null,
         prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-        border: _border(AppColors.gray200),
-        enabledBorder: _border(AppColors.gray200),
+        border: _border(context.borderColor),
+        enabledBorder: _border(context.borderColor),
         focusedBorder: _border(AppColors.primaryColor, width: 1.5),
       ),
     );

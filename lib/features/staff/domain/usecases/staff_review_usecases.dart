@@ -38,13 +38,15 @@ class ReviewStaffIdentityUseCase implements UseCase<Unit, StaffReview> {
       : repository.rejectIdentity(review.id, review.note.trim());
 }
 
-class GetStaffInstitutionsUseCase implements UseCase<List<StaffInstitution>, NoParams> {
+/// The institutions in one state (`pending` when nothing is asked).
+class GetStaffInstitutionsUseCase implements UseCase<List<StaffInstitution>, String> {
   GetStaffInstitutionsUseCase(this.repository);
 
   final StaffReviewsRepository repository;
 
   @override
-  StaffResult<List<StaffInstitution>> call(NoParams params) => repository.institutions();
+  StaffResult<List<StaffInstitution>> call(String status) =>
+      repository.institutions(status: status.isEmpty ? 'pending' : status);
 }
 
 class GetStaffInstitutionUseCase implements UseCase<StaffInstitution, int> {

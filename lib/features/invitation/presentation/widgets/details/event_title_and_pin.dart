@@ -44,7 +44,7 @@ class EventTitleInput extends StatelessWidget {
           Text(
             l?.translate('wizard_event_name_hint') ??
                 'نكتبه لك تلقائياً من الأسماء، أو اكتب عنوانك',
-            style: const TextStyle(fontSize: 12, color: AppColors.gray500),
+            style: TextStyle(fontSize: 12, color: context.iconSecondary),
           ),
           if (typed.isEmpty && type != null) ...[
             const SizedBox(height: AppSpacing.xs),
@@ -98,7 +98,7 @@ class MapPinButton extends StatelessWidget {
       ),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primaryColor,
-        side: const BorderSide(color: AppColors.gray200),
+        side: BorderSide(color: context.borderColor),
         padding: const EdgeInsetsDirectional.all(AppSpacing.smd),
         shape: RoundedRectangleBorder(borderRadius: AppSpacing.borderRadiusLg),
       ),

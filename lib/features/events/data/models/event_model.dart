@@ -3,6 +3,8 @@ import '../../domain/entities/event_entity.dart';
 import 'event_details_info_model.dart';
 import 'event_json.dart';
 
+part 'event_model_output.dart';
+
 class EventModel extends EventEntity {
   final List<Color> gradient;
   final IconData icon;
@@ -106,34 +108,6 @@ class EventModel extends EventEntity {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'type': type,
-      'date': date,
-      'time': time,
-      'venue': venue,
-      'venue_address': venueAddress,
-      'description': description,
-      'invitations': invitations,
-      'responses': responses,
-      'attending': attending,
-      'declined': declined,
-      'pending': pending,
-      'checked_in': checkedIn,
-      'status': _statusToString(status),
-      'event_date': eventDate?.toIso8601String(),
-      'rsvp_deadline': rsvpDeadline?.toIso8601String(),
-      'package_name': packageName,
-      'package_price': packagePrice,
-      'template_name': templateName,
-      'max_companions': maxCompanions,
-      'allow_companions': allowCompanions,
-      'image_url': imageUrl,
-    };
-  }
-
   factory EventModel.fromEntity(EventEntity entity, {
     required List<Color> gradient,
     required IconData icon,
@@ -178,45 +152,6 @@ class EventModel extends EventEntity {
     );
   }
 
-  EventEntity toEntity() {
-    return EventEntity(
-      id: id,
-      name: name,
-      type: type,
-      date: date,
-      time: time,
-      venue: venue,
-      venueAddress: venueAddress,
-      description: description,
-      invitations: invitations,
-      responses: responses,
-      attending: attending,
-      declined: declined,
-      pending: pending,
-      checkedIn: checkedIn,
-      status: status,
-      eventDate: eventDate,
-      rsvpDeadline: rsvpDeadline,
-      packageName: packageName,
-      packagePrice: packagePrice,
-      templateName: templateName,
-      maxCompanions: maxCompanions,
-      allowCompanions: allowCompanions,
-      imageUrl: imageUrl,
-      rawStatus: rawStatus,
-      invoiceTotal: invoiceTotal,
-      checkedInCompanions: checkedInCompanions,
-      attendees: attendees,
-      myRole: myRole,
-      allowedChannels: allowedChannels,
-      invitationsSentAt: invitationsSentAt,
-      venueId: venueId,
-      invitationLimit: invitationLimit,
-      remainingInvitations: remainingInvitations,
-      details: details,
-    );
-  }
-
   static EventStatus _parseStatus(String status) => EventStatusApi.parse(status);
 
   static String _statusToString(EventStatus status) => status.apiValue;
@@ -248,72 +183,5 @@ class EventModel extends EventEntity {
       }
     }
     return Icons.event;
-  }
-
-  EventModel copyWith({
-    String? id,
-    String? name,
-    String? type,
-    String? date,
-    String? time,
-    String? venue,
-    String? venueAddress,
-    String? description,
-    int? invitations,
-    int? responses,
-    int? attending,
-    int? declined,
-    int? pending,
-    int? checkedIn,
-    EventStatus? status,
-    DateTime? eventDate,
-    DateTime? rsvpDeadline,
-    String? packageName,
-    String? packagePrice,
-    String? templateName,
-    int? maxCompanions,
-    bool? allowCompanions,
-    String? imageUrl,
-    List<Color>? gradient,
-    IconData? icon,
-  }) {
-    return EventModel(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      type: type ?? this.type,
-      date: date ?? this.date,
-      time: time ?? this.time,
-      venue: venue ?? this.venue,
-      venueAddress: venueAddress ?? this.venueAddress,
-      description: description ?? this.description,
-      invitations: invitations ?? this.invitations,
-      responses: responses ?? this.responses,
-      attending: attending ?? this.attending,
-      declined: declined ?? this.declined,
-      pending: pending ?? this.pending,
-      checkedIn: checkedIn ?? this.checkedIn,
-      status: status ?? this.status,
-      eventDate: eventDate ?? this.eventDate,
-      rsvpDeadline: rsvpDeadline ?? this.rsvpDeadline,
-      packageName: packageName ?? this.packageName,
-      packagePrice: packagePrice ?? this.packagePrice,
-      templateName: templateName ?? this.templateName,
-      maxCompanions: maxCompanions ?? this.maxCompanions,
-      allowCompanions: allowCompanions ?? this.allowCompanions,
-      imageUrl: imageUrl ?? this.imageUrl,
-      rawStatus: rawStatus,
-      invoiceTotal: invoiceTotal,
-      checkedInCompanions: checkedInCompanions,
-      attendees: attendees,
-      myRole: myRole,
-      allowedChannels: allowedChannels,
-      invitationsSentAt: invitationsSentAt,
-      venueId: venueId,
-      invitationLimit: invitationLimit,
-      remainingInvitations: remainingInvitations,
-      details: details,
-      gradient: gradient ?? this.gradient,
-      icon: icon ?? this.icon,
-    );
   }
 }

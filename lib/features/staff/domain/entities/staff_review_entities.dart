@@ -78,7 +78,7 @@ class StaffDocument extends Equatable {
   final String? type;
   final String? mime;
 
-  /// Something the phone can show; a PDF is opened on the web dashboard.
+  /// A picture is shown in place; a PDF is handed to the phone's reader.
   bool get isImage => (mime ?? '').startsWith('image/');
 
   @override
@@ -104,6 +104,13 @@ class StaffInstitution extends Equatable {
     this.checklist = const {},
     this.documents = const [],
     this.rejectionReason,
+    this.suspensionReason,
+    this.pendingChanges = const {},
+    this.pendingLogo = false,
+    this.discountPercent = 0,
+    this.credits = 0,
+    this.adminNotes,
+    this.paymentMethods = const [],
   });
 
   final int id;
@@ -124,8 +131,26 @@ class StaffInstitution extends Equatable {
   final Map<String, bool> checklist;
   final List<StaffDocument> documents;
   final String? rejectionReason;
+  final String? suspensionReason;
+
+  /// Edits to an approved file waiting for review: field => new value.
+  final Map<String, String> pendingChanges;
+  final bool pendingLogo;
+
+  /// The agreed discount on every price.
+  final double discountPercent;
+
+  /// Invitations bought in advance and not used yet.
+  final int credits;
+  final String? adminNotes;
+
+  /// How a credit top-up can be paid, as the server names them.
+  final List<String> paymentMethods;
 
   bool get isPending => status == 'pending';
+  bool get isApproved => status == 'approved';
+  bool get isSuspended => status == 'suspended';
+  bool get hasPendingChanges => pendingChanges.isNotEmpty || pendingLogo;
 
   String get name => nameAr ?? nameEn ?? '#$id';
 
@@ -147,5 +172,12 @@ class StaffInstitution extends Equatable {
         checklist,
         documents,
         rejectionReason,
+        suspensionReason,
+        pendingChanges,
+        pendingLogo,
+        discountPercent,
+        credits,
+        adminNotes,
+        paymentMethods,
       ];
 }

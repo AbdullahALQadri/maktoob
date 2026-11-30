@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maktoob/features/invitation/presentation/cubit/invitation_state.dart';
+import 'package:maktoob/features/invitation/data/models/wizard_package_json.dart';
 
 void main() {
   test('package reads per-invitation price and volume saving', () {
-    final p = PackageModel.fromJson({
+    final p = WizardPackageJson.fromJson({
       'id': 3,
       'name_en': 'Gold',
       'name_ar': 'ذهبية',
@@ -20,7 +20,7 @@ void main() {
   });
 
   test('older payloads without the fields still parse', () {
-    final p = PackageModel.fromJson({'id': 1, 'name_ar': 'مجانية', 'price': 0, 'invitations_limit': 1});
+    final p = WizardPackageJson.fromJson({'id': 1, 'name_ar': 'مجانية', 'price': 0, 'invitations_limit': 1});
 
     expect(p.pricePerInvitation, isNull);
     expect(p.volumeSavingPercent, 0);

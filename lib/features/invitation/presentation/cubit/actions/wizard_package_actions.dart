@@ -7,7 +7,7 @@ import 'wizard_deps.dart';
 /// Step 5: packages, the custom package and its price.
 mixin WizardPackageActions on Cubit<InvitationState>, WizardDeps {
   /// The "name your own number" package, always offered last.
-  static const _customPackage = PackageModel(
+  static const _customPackage = WizardPackage(
     id: -1,
     name: 'invitation_custom_package',
     nameAr: 'invitation_custom_package',
@@ -24,7 +24,7 @@ mixin WizardPackageActions on Cubit<InvitationState>, WizardDeps {
 
   /// Picks a package; tapping the picked one again clears it. The choice
   /// stays changeable until payment.
-  void selectPackage(PackageModel package) {
+  void selectPackage(WizardPackage package) {
     if (!package.isAvailable) return;
     if (state.selectedPackage?.id == package.id) {
       clearPackage();
@@ -48,8 +48,7 @@ mixin WizardPackageActions on Cubit<InvitationState>, WizardDeps {
 
   Future<void> loadPackages() async {
     emit(state.copyWith(isLoadingPackages: true, packagesError: null));
-    final eventId = state.draftEventId;
-    final result = repository == null || eventId == null ? null : await repository!.packages(eventId);
+    final result = await repository?.packages(state.draftEventId, institutionId: state.institutionId);
     if (isClosed) return;
     final failure = result?.fold((f) => f, (_) => null);
     if (failure != null) return emit(state.copyWith(isLoadingPackages: false, packagesError: failure.toString()));
@@ -58,7 +57,11 @@ mixin WizardPackageActions on Cubit<InvitationState>, WizardDeps {
     final packages = [...offer.packages, if (!offer.packages.any((p) => p.isCustom)) _customPackage];
     // A package no longer offered (the free trial once used) must not stay
     // silently chosen.
-    final chosen = state.selectedPackage;
+    // Nothing picked on this phone yet: take what the draft already has.
+    final chosen = state.selectedPackage ??
+        (offer.customSelected
+            ? _customPackage
+            : packages.where((p) => p.id == offer.selectedPackageId && !p.isCustom).firstOrNull);
     final stillOffered = chosen == null || chosen.isCustom || packages.any((p) => p.id == chosen.id && p.isAvailable);
 
     emit(state.copyWith(
@@ -66,6 +69,7 @@ mixin WizardPackageActions on Cubit<InvitationState>, WizardDeps {
       availablePackages: packages,
       freeTrialAvailable: offer.freeTrialAvailable,
       suggestedPackageId: offer.suggestedPackageId,
+      selectedPackage: stillOffered ? chosen : null,
       clearSelectedPackage: !stillOffered,
     ));
   }

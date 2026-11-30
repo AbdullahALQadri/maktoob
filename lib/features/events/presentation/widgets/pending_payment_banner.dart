@@ -32,9 +32,9 @@ class PendingPaymentBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsetsDirectional.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: context.cardBg,
           borderRadius: AppSpacing.borderRadiusLg,
-          border: Border.all(color: AppColors.gray200),
+          border: Border.all(color: context.borderColor),
         ),
         child: underReview
             ? Row(
@@ -45,7 +45,7 @@ class PendingPaymentBanner extends StatelessWidget {
                   Expanded(
                     child: Text(
                       l.translate('event_payment_under_review'),
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.gray900),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.textPrimary),
                     ),
                   ),
                 ],
@@ -55,7 +55,7 @@ class PendingPaymentBanner extends StatelessWidget {
                 children: [
                   Text(
                     l.translate('event_pending_payment_body'),
-                    style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.gray700),
+                    style: TextStyle(fontSize: 14, height: 1.5, color: context.textTertiary),
                   ),
                   AppSpacing.verticalSpace12,
                   PrimaryButton(

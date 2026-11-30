@@ -74,7 +74,7 @@ class MaktoobAppBar extends StatelessWidget implements PreferredSizeWidget {
       ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(height: 1, color: AppColors.gray200),
+        child: Container(height: 1, color: context.borderColor),
       ),
     );
   }

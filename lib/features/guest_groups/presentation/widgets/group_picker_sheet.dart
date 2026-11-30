@@ -45,7 +45,7 @@ class _GroupPickerSheetState extends State<GroupPickerSheet> {
     final result = await widget.getGroups(const NoParams());
     if (!mounted) return;
     setState(() {
-      _groups = result.fold((_) => null, (overview) => overview.groups);
+      _groups = result.fold((_) => null, (overview) => overview.groups.where((g) => !g.pending).toList());
       _failed = result.isLeft();
     });
   }

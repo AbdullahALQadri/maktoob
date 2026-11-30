@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maktoob/core/error/failures.dart';
 import 'package:maktoob/features/payment/domain/entities/bank_details_entity.dart';
 import 'package:maktoob/features/payment/domain/entities/payment_entity.dart';
+import 'package:maktoob/features/payment/domain/entities/payment_funder.dart';
 import 'package:maktoob/features/payment/domain/entities/payment_method.dart';
 import 'package:maktoob/features/payment/domain/repositories/payment_repository.dart';
 import 'package:maktoob/features/payment/domain/usecases/get_bank_details_usecase.dart';
@@ -33,6 +34,7 @@ class _FakeRepository implements PaymentRepository {
     String? walletProvider,
     String? endpoint,
     String? currency,
+    PaymentFunder? funder,
   }) =>
       throw UnimplementedError();
 

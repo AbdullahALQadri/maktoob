@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/core.dart';
-import '../../data/models/invitation_draft_model.dart';
+import '../../domain/entities/guest_info.dart';
 import '../cubit/invitation_state.dart';
 import 'guest_list_rows.dart';
 
@@ -71,7 +71,7 @@ class _EmptyGuestList extends StatelessWidget {
 
 
 class _PopulatedGuestList extends StatelessWidget {
-  final List<GuestInfoModel> guests;
+  final List<GuestInfo> guests;
   final AppLocalizations? l;
 
   const _PopulatedGuestList({required this.guests, this.l});
@@ -82,13 +82,7 @@ class _PopulatedGuestList extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.cardBg,
         borderRadius: BorderRadius.circular(context.dynamicWidth(0.029)),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.05),
-            blurRadius: context.dynamicWidth(0.024),
-            offset: Offset(0, context.dynamicHeight(0.005)),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

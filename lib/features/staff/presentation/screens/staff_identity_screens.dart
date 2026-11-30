@@ -12,6 +12,7 @@ import '../cubit/staff_load_cubit.dart';
 import '../widgets/staff_facts.dart';
 import '../widgets/staff_file_viewer.dart';
 import '../widgets/staff_page.dart';
+import '../widgets/staff_reveal_number.dart';
 import 'staff_review_scaffold.dart';
 
 typedef _Queue = StaffLoadCubit<List<StaffIdentity>>;
@@ -100,6 +101,7 @@ class StaffIdentityScreen extends StatelessWidget {
             if (identity.documentLast4 != null) '•••• ${identity.documentLast4}',
           ].join(' · '),
         ),
+        StaffRevealNumber(identityId: identity.id),
         StaffFact('staff_identity_birth', identity.birthDate, ltr: true),
         StaffFact('staff_identity_expires', identity.expiresOn, ltr: true),
         if (!identity.isPending) StaffFact('staff_fact_decision', identity.rejectionReason),

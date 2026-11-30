@@ -6,6 +6,7 @@ import 'data/repositories/staff_repository_impl.dart';
 import 'data/repositories/staff_reviews_repository_impl.dart';
 import 'domain/repositories/staff_repository.dart';
 import 'domain/repositories/staff_reviews_repository.dart';
+import 'domain/usecases/staff_detail_usecases.dart';
 import 'domain/usecases/staff_review_usecases.dart';
 import 'domain/usecases/staff_usecases.dart';
 import 'presentation/cubit/staff_session_cubit.dart';
@@ -26,6 +27,8 @@ void registerStaffModule(GetIt sl) {
     ..registerLazySingleton(() => ReviewStaffPaymentRequestUseCase(sl()))
     ..registerLazySingleton(() => GetStaffClientsUseCase(sl()))
     ..registerLazySingleton(() => GetStaffEventsUseCase(sl()))
+    ..registerLazySingleton(() => GetStaffClientUseCase(sl()))
+    ..registerLazySingleton(() => GetStaffEventUseCase(sl()))
     ..registerLazySingleton<StaffReviewsRepository>(() => StaffReviewsRepositoryImpl(http: sl()))
     ..registerLazySingleton(() => GetStaffIdentitiesUseCase(sl()))
     ..registerLazySingleton(() => GetStaffIdentityUseCase(sl()))
@@ -34,5 +37,7 @@ void registerStaffModule(GetIt sl) {
     ..registerLazySingleton(() => GetStaffInstitutionUseCase(sl()))
     ..registerLazySingleton(() => ReviewStaffInstitutionUseCase(sl()))
     ..registerLazySingleton(() => OpenStaffFileUseCase(sl()))
+    ..registerLazySingleton(() => ChangeStaffInstitutionUseCase(sl()))
+    ..registerLazySingleton(() => RevealStaffIdentityNumberUseCase(sl()))
     ..registerFactory(() => StaffSessionCubit(signIn: sl(), restore: sl(), signOut: sl()));
 }

@@ -48,7 +48,7 @@ class ReturningGuestDialog extends StatelessWidget {
               padding: const EdgeInsetsDirectional.all(AppSpacing.md),
               decoration: BoxDecoration(
                 borderRadius: AppSpacing.borderRadiusMd,
-                border: Border.all(color: AppColors.gray200),
+                border: Border.all(color: context.borderColor),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,18 +64,18 @@ class ReturningGuestDialog extends StatelessWidget {
                     Text(
                       t.translate('door_returning_first').replaceAll('{time}', DoorTexts.hhmm(at)),
                       key: const Key('door_returning_first'),
-                      style: const TextStyle(color: AppColors.gray600),
+                      style: TextStyle(color: context.textSecondary),
                     ),
                   ],
                   if (device != null && device.isNotEmpty)
                     Text(
                       t.translate('scanner_checked_in_by').replaceAll('{device}', device),
-                      style: const TextStyle(color: AppColors.gray600),
+                      style: TextStyle(color: context.textSecondary),
                     ),
                   if (guest.companions > 0)
                     Text(
                       t.translate('door_returning_party').replaceAll('{count}', '${guest.companions}'),
-                      style: const TextStyle(color: AppColors.gray600),
+                      style: TextStyle(color: context.textSecondary),
                     ),
                 ],
               ),
@@ -83,7 +83,7 @@ class ReturningGuestDialog extends StatelessWidget {
             AppSpacing.verticalSpace12,
             Text(
               t.translate('door_returning_note'),
-              style: const TextStyle(color: AppColors.gray600, height: 1.5),
+              style: TextStyle(color: context.textSecondary, height: 1.5),
               textAlign: TextAlign.center,
             ),
             AppSpacing.verticalSpace16,

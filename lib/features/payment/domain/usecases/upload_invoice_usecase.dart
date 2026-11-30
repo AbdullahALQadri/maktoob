@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../entities/payment_entity.dart';
+import '../entities/payment_funder.dart';
 import '../entities/payment_method.dart';
 import '../repositories/payment_repository.dart';
 
@@ -22,6 +23,7 @@ class UploadInvoiceUseCase implements UseCase<PaymentEntity, UploadInvoiceParams
       walletProvider: params.walletProvider,
       endpoint: params.endpoint,
       currency: params.currency,
+      funder: params.funder,
     );
   }
 
@@ -44,6 +46,9 @@ class UploadInvoiceParams extends Equatable {
   /// The currency the client pays in; null = shekels.
   final String? currency;
 
+  /// From abroad / a funder; null = nothing to add.
+  final PaymentFunder? funder;
+
   const UploadInvoiceParams({
     this.files = const [],
     required this.eventId,
@@ -51,8 +56,9 @@ class UploadInvoiceParams extends Equatable {
     this.walletProvider,
     this.endpoint,
     this.currency,
+    this.funder,
   });
 
   @override
-  List<Object?> get props => [files, eventId, method, walletProvider, endpoint, currency];
+  List<Object?> get props => [files, eventId, method, walletProvider, endpoint, currency, funder];
 }

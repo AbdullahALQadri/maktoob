@@ -3,14 +3,14 @@ import 'dart:io';
 import 'package:excel/excel.dart';
 
 import '../../../../core/utils/phone_normalizer.dart';
-import '../models/invitation_draft_model.dart';
+import '../../domain/entities/guest_info.dart';
 
 /// Service for parsing Excel files containing guest data
 class ExcelParserService {
   /// Parse an Excel file and extract guest information
   /// Expected format: Column A = guest_name, Column B = phone (+972 or +970)
   Future<ExcelParseResult> parseExcelFile(File file) async {
-    final guests = <GuestInfoModel>[];
+    final guests = <GuestInfo>[];
     final errors = <String>[];
     final warnings = <String>[];
 
@@ -64,7 +64,7 @@ class ExcelParserService {
           }
 
           // Add valid guest
-          guests.add(GuestInfoModel(
+          guests.add(GuestInfo(
             name: name,
             phone: _normalizePhone(phone),
             source: GuestSource.excel,
@@ -106,7 +106,7 @@ class ExcelParserService {
 
 /// Result of parsing an Excel file
 class ExcelParseResult {
-  final List<GuestInfoModel> guests;
+  final List<GuestInfo> guests;
   final List<String> errors;
   final List<String> warnings;
   final int totalRowsProcessed;

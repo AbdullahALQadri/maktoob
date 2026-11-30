@@ -22,10 +22,6 @@ class _PagedApi implements ApiConsumer {
   Future<dynamic> delete(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters}) async => {};
   @override
   Future<dynamic> postWithImage(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => {};
-  @override
-  Future<dynamic> postCreateService(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => {};
-  @override
-  Future<dynamic> postRegister(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => {};
 }
 
 List<Map<String, dynamic>> _items(int page, [int n = 2]) =>

@@ -22,12 +22,12 @@ class DoorAdminMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.gray400),
+            Icon(icon, size: 48, color: context.hintColor),
             AppSpacing.verticalSpace12,
             Text(
               text,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.gray600),
+              style: TextStyle(color: context.textSecondary),
             ),
             if (onRetry != null) ...[
               AppSpacing.verticalSpace12,

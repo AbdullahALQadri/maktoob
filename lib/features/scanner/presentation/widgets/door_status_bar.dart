@@ -33,9 +33,9 @@ class DoorStatusBar extends StatelessWidget {
           key: const Key('door_status_bar'),
           padding: const EdgeInsetsDirectional.all(AppSpacing.smd),
           decoration: BoxDecoration(
-            color: AppColors.white,
+            color: context.cardBg,
             borderRadius: AppSpacing.borderRadiusMd,
-            border: Border.all(color: AppColors.gray200),
+            border: Border.all(color: context.borderColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -73,7 +73,7 @@ class DoorStatusBar extends StatelessWidget {
                 children: [
                   _Fact(
                     icon: s.pending > 0 ? Icons.upload_outlined : Icons.check_circle_outline,
-                    color: s.pending > 0 ? AppColors.amber700 : AppColors.gray600,
+                    color: s.pending > 0 ? AppColors.amber700 : context.textSecondary,
                     text: s.pending > 0
                         ? t.translate('door_pending').replaceAll('{count}', '${s.pending}')
                         : t.translate('door_all_uploaded'),
@@ -145,7 +145,7 @@ class DoorStatusBar extends StatelessWidget {
                 AppSpacing.verticalSpace8,
                 Text(
                   t.translate('door_reason_no_pack'),
-                  style: const TextStyle(color: AppColors.gray600, fontSize: 13),
+                  style: TextStyle(color: context.textSecondary, fontSize: 13),
                 ),
               ],
             ],
@@ -187,7 +187,7 @@ class _GateOption extends StatelessWidget {
     onTap: onTap,
     leading: Icon(
       selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-      color: selected ? AppColors.primaryColor : AppColors.gray400,
+      color: selected ? AppColors.primaryColor : context.hintColor,
     ),
     title: Text(title),
     subtitle: subtitle == null ? null : Text(subtitle!),

@@ -2,13 +2,20 @@ import 'package:equatable/equatable.dart';
 
 /// A member of the Maktoob team signed in to the staff mode.
 class StaffUser extends Equatable {
-  const StaffUser({required this.name, this.email});
+  const StaffUser({required this.name, this.email, this.permissions = const {}, this.isSuperAdmin = false});
 
   final String name;
   final String? email;
 
+  /// What this member's role allows (`clients.view`, `identity.review`…).
+  final Set<String> permissions;
+  final bool isSuperAdmin;
+
+  /// The server decides for real; this only hides what would be refused.
+  bool can(String permission) => isSuperAdmin || permissions.contains(permission);
+
   @override
-  List<Object?> get props => [name, email];
+  List<Object?> get props => [name, email, permissions, isSuperAdmin];
 }
 
 /// What is waiting today. A queue this member may not review is null.

@@ -17,6 +17,7 @@ import 'package:maktoob/features/institution/presentation/cubit/institution_cubi
 import 'package:maktoob/features/institution/presentation/cubit/institution_state.dart';
 import 'package:maktoob/features/invitation/presentation/cubit/invitation_cubit.dart';
 import 'package:maktoob/features/invitation/presentation/cubit/invitation_state.dart';
+import 'package:maktoob/features/invitation/data/models/wizard_package_json.dart';
 
 Map<String, dynamic> _client({String status = 'approved', List memberships = const []}) => {
       'id': 5,
@@ -143,10 +144,6 @@ class _FakeApi implements ApiConsumer {
   Future<dynamic> delete(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters}) async => {};
   @override
   Future<dynamic> postWithImage(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => {};
-  @override
-  Future<dynamic> postCreateService(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => {};
-  @override
-  Future<dynamic> postRegister(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => {};
 }
 
 void main() {
@@ -260,7 +257,7 @@ void main() {
 
   group('packages & credits', () {
     test('final price, private badge and credits coverage', () {
-      final pkg = PackageModel.fromJson({
+      final pkg = WizardPackageJson.fromJson({
         'id': 2, 'name_ar': 'أساسية', 'price': '100.00', 'final_price': 90, 'discount_percent': 10,
         'is_private': true, 'invitations_limit': 50,
       });

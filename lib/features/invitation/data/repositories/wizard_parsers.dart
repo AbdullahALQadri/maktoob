@@ -1,8 +1,8 @@
 import '../../../../core/utils/venue_text.dart';
 import '../../domain/entities/wizard_results.dart';
-import '../models/event_type_model.dart';
-import '../models/invitation_draft_model.dart';
-import '../models/invoice_model.dart';
+import '../../domain/entities/guest_info.dart';
+import '../../domain/entities/invoice.dart';
+import '../models/event_type_json.dart';
 
 /// A number the API may send as a number or as text.
 double parseNum(dynamic value) {
@@ -50,7 +50,7 @@ WizardDraft? parseDraft(dynamic response, int fallbackId) {
     date: DateTime.tryParse('${event['event_date'] ?? ''}'),
     endDate: DateTime.tryParse('${event['end_date'] ?? ''}'),
     typeId: parseInt(event['event_type_id']),
-    type: type is Map ? EventTypeModel.fromJson(Map<String, dynamic>.from(type)) : null,
+    type: type is Map ? EventTypeJson.fromJson(Map<String, dynamic>.from(type)) : null,
     formValues: values is Map ? values.map((k, v) => MapEntry('$k', v)) : const {},
     latitude: double.tryParse('${event['custom_venue_lat'] ?? ''}'),
     longitude: double.tryParse('${event['custom_venue_lng'] ?? ''}'),
@@ -65,11 +65,14 @@ WizardDraft? parseDraft(dynamic response, int fallbackId) {
       if (drafts is List)
         for (final g in drafts.whereType<Map>())
           if (g['is_duplicate'] != true && g['is_duplicate'] != 1)
-            GuestInfoModel(name: '${g['guest_name'] ?? ''}', phone: '${g['phone'] ?? ''}'),
+            GuestInfo(name: '${g['guest_name'] ?? ''}', phone: '${g['phone'] ?? ''}'),
     ],
     designUrl: designUrlOf(event),
     deliveryMethod: event['default_delivery_method'] == 'email' ? 'email' : 'whatsapp',
     requireResponse: event['require_response'] != false && event['require_response'] != 0,
+    packageId: parseInt(event['package_id']),
+    customPackage: event['is_custom_package'] == true || event['is_custom_package'] == 1,
+    customInvitations: parseInt(event['custom_package_guest_count']),
   );
 }
 
@@ -86,7 +89,7 @@ WizardInvoice parseInvoice(dynamic response) {
       ),
   ];
   return WizardInvoice(
-    summary: InvoiceSummaryModel(
+    summary: InvoiceSummary(
       invoiceNumber: data['invoice_number']?.toString() ?? 'INV-${DateTime.now().millisecondsSinceEpoch}',
       basePrice: parseNum(data['subtotal']),
       servicesTotal: 0,

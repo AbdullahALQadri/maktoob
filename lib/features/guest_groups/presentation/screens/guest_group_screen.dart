@@ -9,7 +9,10 @@ import '../../../../injection_container.dart' as di;
 import '../../domain/entities/guest_group.dart';
 import '../cubit/guest_group_cubit.dart';
 import '../cubit/guest_groups_state.dart';
+import '../widgets/group_guest_details_sheet.dart';
 import '../widgets/group_guest_form.dart';
+import '../widgets/group_guest_row.dart';
+import '../widgets/group_import_button.dart';
 import '../widgets/group_name_dialog.dart';
 
 /// One group: its people, adding someone, a new name, deleting it.
@@ -26,6 +29,7 @@ class GuestGroupScreen extends StatelessWidget {
             getGroup: di.sl(),
             changeGroup: di.sl(),
             deleteGroup: di.sl(),
+            importFile: di.sl(),
             groupId: groupId,
           )..load(),
           child: GuestGroupScreen(name: name),
@@ -41,6 +45,12 @@ class GuestGroupScreen extends StatelessWidget {
       initial: group.name,
     );
     if (name != null && name != group.name) await cubit.rename(name);
+  }
+
+  Future<void> _edit(BuildContext context, GuestGroup group, GroupGuest guest) async {
+    final cubit = context.read<GuestGroupCubit>();
+    final details = await showGroupGuestDetails(context, guest: guest, relations: group.relations);
+    if (details != null) await cubit.updateGuest(guest.id!, relationId: details.relationId, note: details.note);
   }
 
   Future<void> _confirm(BuildContext context, String question, String action, VoidCallback onYes) async {
@@ -66,9 +76,13 @@ class GuestGroupScreen extends StatelessWidget {
     final gutter = context.pageGutter;
     final cubit = context.read<GuestGroupCubit>();
     return BlocConsumer<GuestGroupCubit, GuestGroupState>(
-      listenWhen: (before, now) => now.deleted || (now.message != null && now.message != before.message),
+      listenWhen: (before, now) =>
+          now.deleted || now.imported != null || (now.message != null && now.message != before.message),
       listener: (context, state) {
         if (state.deleted) return Navigator.of(context).pop();
+        if (state.imported != null) {
+          return AppSnackBar.showSuccess(context, message: context.tr('groups_imported', {'count': state.imported!}));
+        }
         AppSnackBar.showError(context, message: context.tr(state.message!));
       },
       builder: (context, state) {
@@ -110,7 +124,11 @@ class GuestGroupScreen extends StatelessWidget {
               : ListView(
                   padding: EdgeInsetsDirectional.fromSTEB(gutter, 16, gutter, 32),
                   children: [
-                    GroupGuestForm(busy: state.busy, onAdd: cubit.addGuest),
+                    GroupGuestForm(busy: state.busy, relations: group.relations, onAdd: cubit.addGuest),
+                    if (cubit.importFile != null) ...[
+                      const SizedBox(height: 12),
+                      GroupImportButton(onPicked: state.busy ? null : cubit.import),
+                    ],
                     const SizedBox(height: 20),
                     Text(
                       '${context.tr('groups_guests_in')} (${group.guests.length})',
@@ -127,27 +145,18 @@ class GuestGroupScreen extends StatelessWidget {
                         ),
                       ),
                     for (final guest in group.guests)
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(guest.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: guest.phone == null
+                      GroupGuestRow(
+                        guest: guest,
+                        relation: group.relationOf(guest),
+                        onEdit: state.busy || guest.id == null ? null : () => _edit(context, group, guest),
+                        onRemove: state.busy
                             ? null
-                            : Text(guest.phone!, textDirection: TextDirection.ltr, textAlign: TextAlign.start),
-                        trailing: guest.id == null
-                            ? null
-                            : IconButton(
-                                key: Key('group_remove_${guest.id}'),
-                                tooltip: context.tr('groups_remove'),
-                                onPressed: state.busy
-                                    ? null
-                                    : () => _confirm(
-                                          context,
-                                          context.tr('groups_remove_guest'),
-                                          context.tr('groups_remove'),
-                                          () => cubit.removeGuest(guest.id!),
-                                        ),
-                                icon: const Icon(Icons.person_remove_outlined),
-                              ),
+                            : () => _confirm(
+                                  context,
+                                  context.tr('groups_remove_guest'),
+                                  context.tr('groups_remove'),
+                                  () => cubit.removeGuest(guest.id!),
+                                ),
                       ),
                   ],
                 ),

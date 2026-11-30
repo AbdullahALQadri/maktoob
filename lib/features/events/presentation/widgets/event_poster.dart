@@ -34,7 +34,7 @@ class EventPoster extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(

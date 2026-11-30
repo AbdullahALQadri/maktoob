@@ -4,10 +4,10 @@ import '../../cubit/invitation_state.dart';
 
 /// Step A of the type picker: occasion groups in a 2-column grid.
 class EventTypeGroupGrid extends StatelessWidget {
-  final List<EventTypeGroupModel> groups;
+  final List<EventTypeGroup> groups;
   final bool isEnglish;
   final int? selectedGroupId;
-  final ValueChanged<EventTypeGroupModel> onTap;
+  final ValueChanged<EventTypeGroup> onTap;
 
   const EventTypeGroupGrid({
     super.key,
@@ -17,7 +17,7 @@ class EventTypeGroupGrid extends StatelessWidget {
     required this.onTap,
   });
 
-  static IconData iconForGroup(EventTypeGroupModel g) {
+  static IconData iconForGroup(EventTypeGroup g) {
     switch (g.slug) {
       case 'weddings':
         return Icons.favorite_rounded;
@@ -61,7 +61,7 @@ class EventTypeGroupGrid extends StatelessWidget {
                   : AppColors.white,
               borderRadius: AppSpacing.borderRadiusLg,
               border: Border.all(
-                color: selected ? AppColors.primaryColor : AppColors.gray200,
+                color: selected ? AppColors.primaryColor : context.borderColor,
               ),
             ),
             child: Column(
@@ -117,7 +117,7 @@ class EventTypePickerNotice extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 40, color: AppColors.gray400),
+          Icon(icon, size: 40, color: context.hintColor),
           const SizedBox(height: 12),
           Text(
             title,
@@ -134,7 +134,7 @@ class EventTypePickerNotice extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,
-              color: AppColors.gray500,
+              color: context.iconSecondary,
             ),
           ),
           const SizedBox(height: 18),

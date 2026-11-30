@@ -12,7 +12,7 @@ import 'package:maktoob/features/guest_groups/presentation/cubit/guest_group_cub
 import 'package:maktoob/features/guest_groups/presentation/cubit/guest_groups_cubit.dart';
 import 'package:maktoob/features/guest_groups/presentation/screens/guest_group_screen.dart';
 import 'package:maktoob/features/guest_groups/presentation/screens/guest_groups_screen.dart';
-import 'package:maktoob/features/invitation/data/models/invitation_draft_model.dart';
+import 'package:maktoob/features/invitation/domain/entities/guest_info.dart';
 import 'package:maktoob/features/invitation/presentation/cubit/invitation_cubit.dart';
 
 /// Keeps the groups in memory, the way the server does.
@@ -21,10 +21,24 @@ class _Repo implements GuestGroupsRepository {
   int _nextId = 1;
   int _nextGuest = 100;
 
+  static const _relations = [
+    GroupRelation(id: 1, nameAr: 'عائلة', nameEn: 'Family'),
+    GroupRelation(id: 2, nameAr: 'صديق', nameEn: 'Friend'),
+  ];
+
+  /// What the last spreadsheet upload was called.
+  String? importedFile;
+
   GuestGroup _with(int id, {String? name, List<GroupGuest>? guests}) {
     final old = _groups[id]!;
     final list = guests ?? old.guests;
-    return _groups[id] = GuestGroup(id: id, name: name ?? old.name, guestsCount: list.length, guests: list);
+    return _groups[id] = GuestGroup(
+      id: id,
+      name: name ?? old.name,
+      guestsCount: list.length,
+      guests: list,
+      relations: _relations,
+    );
   }
 
   @override
@@ -52,12 +66,29 @@ class _Repo implements GuestGroupsRepository {
   @override
   Future<Either<Failure, GuestGroup>> addGuests(int id, List<GroupGuest> guests) async => Right(_with(id, guests: [
         ..._groups[id]!.guests,
-        for (final g in guests) GroupGuest(id: _nextGuest++, name: g.name, phone: g.phone),
+        for (final g in guests)
+          GroupGuest(id: _nextGuest++, name: g.name, phone: g.phone, relationId: g.relationId, note: g.note),
       ]));
 
   @override
   Future<Either<Failure, GuestGroup>> removeGuest(int id, int guestId) async =>
       Right(_with(id, guests: _groups[id]!.guests.where((g) => g.id != guestId).toList()));
+
+  @override
+  Future<Either<Failure, GuestGroup>> updateGuest(int id, int guestId, {int? relationId, String? note}) async =>
+      Right(_with(id, guests: [
+        for (final g in _groups[id]!.guests) g.id == guestId ? g.withDetails(relationId: relationId, note: note) : g,
+      ]));
+
+  @override
+  Future<Either<Failure, GuestGroup>> importFile(int id, String path, String fileName) async {
+    importedFile = fileName;
+    return Right(_with(id, guests: [
+      ..._groups[id]!.guests,
+      GroupGuest(id: _nextGuest++, name: 'منى علي', phone: '0599000111'),
+      GroupGuest(id: _nextGuest++, name: 'خالد حسن'),
+    ]));
+  }
 
   @override
   Future<Either<Failure, Unit>> delete(int id) async {
@@ -73,6 +104,7 @@ GuestGroupCubit _one(_Repo repo, int id) => GuestGroupCubit(
       getGroup: GetGuestGroupUseCase(repo),
       changeGroup: ChangeGuestGroupUseCase(repo),
       deleteGroup: DeleteGuestGroupUseCase(repo),
+      importFile: ImportGuestGroupFileUseCase(repo),
       groupId: id,
     );
 
@@ -99,6 +131,57 @@ void main() {
     expect(GuestGroupModel.guestsToJson(const [GroupGuest(name: ' منى ', phone: '')]), [
       {'name': 'منى'},
     ]);
+  });
+
+  test('a guest carries a relation and a note; both can be changed and cleared', () async {
+    final group = GuestGroupModel.fromResponse({
+      'data': {
+        'id': 3,
+        'name': 'العائلة',
+        'guests': [
+          {'id': 1, 'name': 'سارة', 'phone': '0599123456', 'relation_type_id': 2, 'note': 'الخالة'},
+        ],
+        'relation_types': [
+          {'id': 2, 'name_ar': 'عائلة', 'name_en': 'Family'},
+        ],
+      },
+    });
+    expect(group.relationOf(group.guests.single)?.name(arabic: true), 'عائلة');
+    expect(group.guests.single.note, 'الخالة');
+    expect(GuestGroupModel.guestsToJson(const [GroupGuest(name: 'منى', relationId: 2, note: ' زميلة ')]), [
+      {'name': 'منى', 'relation_type_id': 2, 'note': 'زميلة'},
+    ]);
+    // An edit sends the blanks too: that is how a value is cleared.
+    expect(GuestGroupModel.detailsToJson(null, ' '), {'relation_type_id': null, 'note': null});
+
+    final repo = _Repo();
+    final list = _list(repo);
+    final one = _one(repo, (await list.create('الأهل'))!.id);
+    await one.load();
+    await one.addGuest('سارة', '0599123456', relationId: 1, note: 'الخالة');
+    final guest = one.state.group!.guests.single;
+    expect((guest.relationId, guest.note), (1, 'الخالة'));
+
+    await one.updateGuest(guest.id!, relationId: 2);
+    expect(one.state.group!.guests.single.relationId, 2);
+    expect(one.state.group!.guests.single.note, isNull);
+    await one.close();
+    await list.close();
+  });
+
+  test('a spreadsheet adds its people and says how many', () async {
+    final repo = _Repo();
+    final list = _list(repo);
+    final one = _one(repo, (await list.create('الزملاء'))!.id);
+    await one.load();
+    await one.addGuest('سارة', '0599123456');
+
+    await one.import('/tmp/guests.xlsx', 'guests.xlsx');
+    expect(repo.importedFile, 'guests.xlsx');
+    expect(one.state.imported, 2);
+    expect(one.state.group?.guests, hasLength(3));
+    await one.close();
+    await list.close();
   });
 
   test('a host makes a group, fills it, renames it and deletes it', () async {
@@ -138,11 +221,11 @@ void main() {
 
   test('a group joins an event list: only people with a number, none twice', () {
     final wizard = InvitationCubit();
-    wizard.addManualGuest(const GuestInfoModel(name: 'سارة', phone: '0599123456'));
+    wizard.addManualGuest(const GuestInfo(name: 'سارة', phone: '0599123456'));
     final added = wizard.addSavedGuests(const [
-      GuestInfoModel(name: 'سارة أحمد', phone: '0599123456'), // already on the list
-      GuestInfoModel(name: 'منى', phone: '0599000111'),
-      GuestInfoModel(name: 'خالد', phone: ''), // no number: cannot be invited
+      GuestInfo(name: 'سارة أحمد', phone: '0599123456'), // already on the list
+      GuestInfo(name: 'منى', phone: '0599000111'),
+      GuestInfo(name: 'خالد', phone: ''), // no number: cannot be invited
     ]);
     expect(added, 1);
     expect(wizard.state.guests.map((g) => g.name), containsAll(['سارة', 'منى']));
@@ -187,7 +270,12 @@ void main() {
             final group = await list.create('عائلة العريس الكريمة من غزة وخان يونس');
             one = _one(repo, group!.id);
             await one.load();
-            await one.addGuest('عبد الرحمن محمد عبد الله أبو شمالة', '0599123456');
+            await one.addGuest(
+              'عبد الرحمن محمد عبد الله أبو شمالة',
+              '0599123456',
+              relationId: 1,
+              note: 'ابن العم، يحضر مع عائلته من خان يونس',
+            );
             await list.load();
           });
           addTearDown(one.close);
@@ -197,7 +285,16 @@ void main() {
 
           await show(BlocProvider.value(value: one, child: const GuestGroupScreen()));
           expect(find.byKey(const Key('group_guest_add')), findsOneWidget);
+          expect(find.byKey(const Key('group_guest_note')), findsOneWidget);
+          // The form is tall on a phone: the people are a scroll away.
+          await tester.scrollUntilVisible(
+            find.textContaining('أبو شمالة'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(tester.takeException(), isNull);
           expect(find.textContaining('أبو شمالة'), findsOneWidget);
+          expect(find.textContaining('ابن العم'), findsOneWidget);
         });
       }
     }

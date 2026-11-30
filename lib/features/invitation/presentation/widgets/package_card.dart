@@ -10,7 +10,7 @@ import 'package_card_details.dart';
 
 /// Package card widget for displaying package options.
 class PackageCard extends StatelessWidget {
-  final PackageModel package;
+  final WizardPackage package;
   final bool isSelected;
   final int guestCount;
   final double? customPrice;
@@ -97,13 +97,6 @@ class PackageCard extends StatelessWidget {
                 : context.borderColor,
         width: isSelected ? 2 : 1,
       ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.05),
-          blurRadius: context.dynamicWidth(0.024),
-          offset: Offset(0, context.dynamicHeight(0.005)),
-        ),
-      ],
     );
   }
 

@@ -11,7 +11,7 @@ mixin WizardTypeActions on Cubit<InvitationState>, WizardDeps {
   /// before signing up. Unknown ids are ignored.
   Future<void> applyPreselection({int? eventTypeId, int? templateId}) async {
     if (eventTypeId == null) return;
-    EventTypeModel? type;
+    EventType? type;
     for (final t in state.availableEventTypes) {
       if (t.id == eventTypeId) {
         type = t;
@@ -48,7 +48,7 @@ mixin WizardTypeActions on Cubit<InvitationState>, WizardDeps {
   }
 
   /// Select an event type, then load its per-type detail fields.
-  void selectEventType(EventTypeModel eventType) {
+  void selectEventType(EventType eventType) {
     emit(state.copyWith(
       selectedEventType: eventType,
       // Clear template selection when event type changes
@@ -64,7 +64,7 @@ mixin WizardTypeActions on Cubit<InvitationState>, WizardDeps {
 
   /// The fields of an occasion (they exist before any draft does). A custom
   /// occasion made by the client has none.
-  Future<void> loadFormFieldsForType(EventTypeModel eventType) async {
+  Future<void> loadFormFieldsForType(EventType eventType) async {
     final typeId = eventType.id;
     if (repository == null || typeId == null || eventType.isClientCustom) return;
     emit(state.copyWith(isLoadingFormFields: true));
@@ -78,7 +78,7 @@ mixin WizardTypeActions on Cubit<InvitationState>, WizardDeps {
   void setCustomEventTypeName(String name) {
     emit(state.copyWith(
       customEventTypeName: name,
-      selectedEventType: EventTypeModel.custom(name),
+      selectedEventType: EventType.custom(name),
       // Custom types have no per-type detail fields.
       eventTypeFormFields: const [],
       eventTypeFormData: const {},
@@ -87,7 +87,7 @@ mixin WizardTypeActions on Cubit<InvitationState>, WizardDeps {
   }
 
   /// Select a template
-  void selectTemplate(TemplateModel template) {
+  void selectTemplate(DesignTemplate template) {
     emit(state.copyWith(selectedTemplate: template));
   }
 

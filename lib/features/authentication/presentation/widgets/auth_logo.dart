@@ -21,14 +21,7 @@ class AuthLogo extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 25,
-              offset: const Offset(0, 8),
-              spreadRadius: 2,
-            ),
-          ],
+          border: Border.all(color: context.borderColor),
         ),
         child: ClipOval(
           child: Padding(

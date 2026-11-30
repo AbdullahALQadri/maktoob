@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/models/location_model.dart';
+import '../../../domain/entities/event_location.dart';
 import '../../../domain/entities/wizard_results.dart';
 import '../../../domain/utils/event_setup_rules.dart';
 import '../invitation_state.dart';
@@ -41,6 +41,15 @@ mixin WizardStartActions on Cubit<InvitationState>, WizardDeps, WizardTypeAction
     if (draftEventId != null) await loadDraftData(draftEventId);
   }
 
+  /// Where a draft carries on, by the portal's own rule: no package yet →
+  /// details; no guests → guests; no design → design; else payment.
+  static InvitationStep _stepToResume(WizardDraft draft) {
+    if (!draft.hasPackage) return InvitationStep.details;
+    if (draft.guests.isEmpty) return InvitationStep.guests;
+    if (draft.designUrl == null) return InvitationStep.design;
+    return InvitationStep.checkout;
+  }
+
   /// Everything the host already entered, so a resumed draft starts where
   /// it stopped.
   Future<void> loadDraftData(int draftEventId) async {
@@ -65,7 +74,7 @@ mixin WizardStartActions on Cubit<InvitationState>, WizardDeps, WizardTypeAction
       eventEndDate: end != null && date != null && EventSetupRules.isLaterDay(date, end) ? end : null,
       // The place comes back even without a pin, so it is never asked twice.
       customLocation: pinned || draft.place.isNotEmpty
-          ? LocationModel(
+          ? EventLocation(
               latitude: draft.latitude ?? 0,
               longitude: draft.longitude ?? 0,
               address: '',
@@ -81,6 +90,8 @@ mixin WizardStartActions on Cubit<InvitationState>, WizardDeps, WizardTypeAction
       guests: draft.guests.isEmpty ? null : draft.guests,
       selectedEventType: type,
       eventTypeFormData: draft.formValues,
+      customPackageLimit: draft.customInvitations,
+      currentStep: _stepToResume(draft),
     ));
     if (type != null) await loadFormFieldsForType(type);
   }

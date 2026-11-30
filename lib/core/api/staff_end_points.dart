@@ -13,11 +13,17 @@ class StaffEndpoints {
   static String adminIdentityDocument(int id, String side) => '/admin/identity-verifications/$id/document/$side';
   static String adminIdentityApprove(int id) => '/admin/identity-verifications/$id/approve';
   static String adminIdentityReject(int id) => '/admin/identity-verifications/$id/reject';
+  static String adminIdentityReveal(int id) => '/admin/identity-verifications/$id/reveal';
   static const String adminInstitutions = '/admin/institutions';
   static String adminInstitution(int id) => '/admin/institutions/$id';
   static String adminInstitutionDocument(int id, int documentId) => '/admin/institutions/$id/documents/$documentId';
   static String adminInstitutionApprove(int id) => '/admin/institutions/$id/approve';
   static String adminInstitutionReject(int id) => '/admin/institutions/$id/reject';
+
+  /// [action]: suspend, reinstate, changes/approve, changes/reject, pricing (PUT), credits.
+  static String adminInstitutionAction(int id, String action) => '/admin/institutions/$id/$action';
   static const String adminClients = '/admin/clients';
   static const String adminEvents = '/admin/events';
+  static String adminClient(int id) => '/admin/clients/$id';
+  static String adminEvent(int id) => '/admin/events/$id';
 }

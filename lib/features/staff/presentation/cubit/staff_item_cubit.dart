@@ -58,6 +58,20 @@ class StaffItemCubit<T> extends Cubit<StaffItemState<T>> {
     await _send(StaffReview.reject(id, reason));
   }
 
+  /// Something done to the open item (a suspension, a new discount…) that
+  /// answers with the item as it now stands. True when it was saved.
+  Future<bool> act(Future<Either<Failure, T>> Function() action) async {
+    if (state.busy) return false;
+    emit(state.copyWith(busy: true));
+    final result = await action();
+    if (isClosed) return false;
+    emit(result.fold(
+      (failure) => state.copyWith(busy: false, message: failure.message ?? ''),
+      (item) => StaffItemState<T>(item: item, loading: false),
+    ));
+    return result.isRight();
+  }
+
   Future<void> _send(StaffReview decision) async {
     if (state.busy || state.reviewed != null) return;
     emit(state.copyWith(busy: true));

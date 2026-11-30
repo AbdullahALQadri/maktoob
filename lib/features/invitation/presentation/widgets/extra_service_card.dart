@@ -3,14 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/core.dart';
-import '../../data/models/extra_service_model.dart';
+import '../../domain/entities/extra_service.dart';
 import '../cubit/invitation_cubit.dart';
 import 'service_level_tile.dart';
 import 'extra_service_card_parts.dart';
 
 /// Card widget for displaying an extra service option.
 class ExtraServiceCard extends StatelessWidget {
-  final ExtraServiceModel service;
+  final ExtraService service;
   final bool isSelected;
   final bool isEnglish;
 
@@ -36,13 +36,6 @@ class ExtraServiceCard extends StatelessWidget {
             color: isSelected ? AppColors.primary : context.borderColor,
             width: isSelected ? 2 : 1,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: context.dynamicWidth(0.024),
-              offset: Offset(0, context.dynamicHeight(0.005)),
-            ),
-          ],
         ),
         child: Stack(
           children: [

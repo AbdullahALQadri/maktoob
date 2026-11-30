@@ -141,9 +141,11 @@
 |---|---|---|---|
 | GET | `/guest-groups` | — | `{ groups: [ { id, name, guests_count } ], total_guests }` |
 | POST | `/guest-groups` | `{ name*, guests?: [ { name*, phone? } ] }` | 201 with the group and its guests. 422 when the client already has a group with that name. |
-| GET | `/guest-groups/{id}` | — | `{ id, name, guests_count, guests: [ { id, name, phone } ] }`, named the way this client knows them. 404 for someone else's group. |
+| GET | `/guest-groups/{id}` | — | `{ id, name, guests_count, guests: [ { id, name, phone, relation_type_id, note } ], relation_types: [ { id, name_ar, name_en } ] }` (relation and note belong to this group; `relation_types` feeds the picker), named the way this client knows them. 404 for someone else's group. |
 | PUT | `/guest-groups/{id}` | `{ name* }` | Rename. |
-| POST | `/guest-groups/{id}/guests` | `{ guests*: [ { name*, phone? } ] }` | Adds people; the ones already in the group stay once. |
+| POST | `/guest-groups/{id}/guests` | `{ guests*: [ { name*, phone?, email?, gender?, relation_type_id?, note? } ] }` | Adds people; the ones already in the group stay once. |
+| PUT | `/guest-groups/{id}/guests/{guest}` | `{ relation_type_id?, note? }` | How the client knows them here; an empty value clears it. 404 when the guest is not in the group. |
+| POST | `/guest-groups/{id}/import` | Multipart: `file*` (.xlsx, .xls, .csv; columns Name, Phone, Email, Gender, Arabic or English headings) | The group, plus `imported` (how many the file listed). 422 for a file with no names. Needs a connection: the app does not queue files. |
 | DELETE | `/guest-groups/{id}/guests/{guest}` | — | Removes one person from the group (not from the guest book). |
 | DELETE | `/guest-groups/{id}` | — | Deletes the group; its people stay. |
 
@@ -153,12 +155,14 @@ In the wizard's guests step "From my groups" adds a group's people (those with a
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/admin/auth/login` | `{ email, password }` → `{ token, user, permissions }` (admin / super-admin roles). |
+| POST | `/admin/auth/login` | `{ email, password }` → `{ token, user{…, is_super_admin}, permissions[] }`. Any team member signs in (every role except `scanner`), as on the web dashboard; each route then needs its permission (`AdminPermissions::API_ROUTES`), and the app shows only the tabs the role opens. |
 | GET | `/admin/dashboard/today` | `{ date, payment_requests_pending, identities_pending, institutions_pending, events_today, events_awaiting_payment }`. A queue the member may not review is `null`. |
 | GET | `/admin/payment-requests?status=pending` | Paginated; each with `client{name,phone}` and `event{title}`. |
 | GET | `/admin/payment-requests/{id}` | `{ request, image_urls[], currency }`. |
 | POST | `/admin/payment-requests/{id}/approve` · `/reject` | `{ notes? }` · `{ reason* }`, through `PaymentConfirmationService` as on the dashboard. |
-| GET | `/admin/clients?search=` · `/admin/events?search=` | View only in the app. |
+| GET | `/admin/clients?search=&page=` · `/admin/events?search=&page=` | Paginated (`meta.current_page / last_page`; the app loads 30 at a time with "Load more"). `per_page` is capped at 100 and an unknown `sort_by` is ignored. |
+| GET | `/admin/clients/{id}` | `{ client{…, events_count, payments_count, events[5 latest]}, institution{id,name_ar,name_en,status} \| null }` |
+| GET | `/admin/events/{id}` | `{ event{…, client, venue, event_type, final_ai_image, invitations_count, attending_count, not_attending_count, checked_in_count}, amount_due, amount_paid, invitations_limit, package{id,name_ar,name_en} }` (money and limits are computed) |
 
 **Identity and institution reviews** (staff mode; permissions `identity.review` / `institutions.review`, the same services as the dashboard):
 
@@ -169,9 +173,15 @@ In the wizard's guests step "From my groups" adds a group's people (those with a
 | GET | `/admin/identity-verifications/{id}/document/{front\|back}` | The decrypted photo as bytes. Every call is logged (`identity_verification_logs`, `document_viewed`). The app shows it from memory and never writes it to the phone. |
 | POST | `/admin/identity-verifications/{id}/approve` | `{ notes?, confirm_match: true* }` (the reviewer states the photo matches). 422 once it is no longer pending. |
 | POST | `/admin/identity-verifications/{id}/reject` | `{ reason* }` |
+| POST | `/admin/identity-verifications/{id}/reveal` | `{ document_number }`: the full number, only when asked for. Logged (`number_revealed`); the app shows it once and keeps it nowhere. |
 | GET | `/admin/institutions?status=pending` · `/admin/institutions/{id}` | The file, `checklist{requirement: bool}`, `documents[{id,type,name,mime}]`, `owner_identity_status`. |
 | GET | `/admin/institutions/{id}/documents/{document}` | One private document as bytes. |
 | POST | `/admin/institutions/{id}/approve` · `/reject` | `{ notes? }` · `{ reason* }`. Approval is refused (422) while the checklist is incomplete. |
+| POST | `/admin/institutions/{id}/suspend` · `/reinstate` | `{ reason* }` · `{ note? }` |
+| POST | `/admin/institutions/{id}/changes/approve` · `/changes/reject` | — · `{ reason* }`: the edits an approved institution made (`pending_changes`). |
+| PUT | `/admin/institutions/{id}/pricing` | `{ discount_percent* (0–100), admin_notes? }`. 422 before approval. |
+| POST | `/admin/institutions/{id}/credits` | `{ amount*, type* (topup \| adjustment), paid_amount (top-up), payment_method (top-up), reference?, note (adjustment) }`. A top-up also records a Payment. 422 before approval. |
+| | | Every institution action answers with the whole file, which now also carries `suspension_reason, pending_changes{field: value} \| null, pending_logo, discount_percent, invitation_credits, admin_notes, payment_methods[]`. `?status=` on the list takes `pending \| approved \| suspended \| rejected \| all`. |
 
 A staff phone opens on the staff mode at launch (the token is kept under `staff_token`). Guest-group changes made offline are queued (`PendingActionsQueue`) and shown at once.
 
@@ -186,7 +196,7 @@ The client picks a **currency**, never an amount: the server quotes it and recor
 | GET | `/payments/bank-details?currency=USD` | That currency's own account when one is set up (`bank_currency: "USD"`), otherwise the main account (`bank_currency: null`). |
 | POST | `/payment-requests` | Add `original_currency` (`USD` / `EUR`) to pay in it; omit it for shekels. `original_amount` / `exchange_rate` are computed server-side. |
 
-The app shows the picker only when something besides the shekel is offered, and not for extras paid after activation (`/events/{id}/add-ons/pay`, shekels only).
+The app shows the picker only when something besides the shekel is offered. `kind` says what is quoted: none = the event, `kind=upgrade` (+ `target_package_id` | `custom_invitations`) = more invitations, `kind=services` = the extra services waiting for payment. All three payment posts (`/payment-requests`, `/payment-requests/upgrade`, `/events/{id}/add-ons/pay`) accept `original_currency` and the optional funder fields `bank_route` (local | international | clearing), `payer_type` (self | headquarters | donor | partner), `payer_name`, `payer_country`, `funding_reference`; the amount in the currency is always the server's.
 
 ### The wizard in the app: five screens, saved one by one (2026-11-21)
 
@@ -199,6 +209,8 @@ The app follows the portal's steps: **details → guests → design → settings
 | Design | the design studio (`ai-images`, `upload-design`, `PUT details {ai_generated_image_id}`), and `GET /events/{id}/designer-url` → `{ url, editor_base, backgrounds_url, expires_in }`: the web editor, opened inside the app |
 | Settings & extras | `PUT /event-wizard/{id}/invitation-config` (`default_delivery_method` = `whatsapp` \| `email`, `require_response`, `allow_companions`, `max_companions`, `response_deadline`, `message_ar`), `POST /event-wizard/{id}/services` |
 | Package & payment | `GET packages`, `POST package`, `GET invoice`, `POST save`, then `/payment` or `POST activate` |
+
+The package is chosen on the first step (saved with `POST /event-wizard/{id}/package` right after the details) and the design is optional. A resumed draft opens where it stopped: no `event.package_id` (nor `is_custom_package`) → details; no `event.draft_guests` → guests; no design → design; else payment.
 
 A resumed draft reads `GET /event-wizard/{id}/state`: `event.final_ai_image.image_url` (the design), `event.default_delivery_method`, `event.require_response`.
 
@@ -258,6 +270,7 @@ A resumed draft reads `GET /event-wizard/{id}/state`: `event.final_ai_image.imag
 | # | Method | Endpoint | Request Body | Response | Auth |
 |---|--------|----------|-------------|----------|------|
 | 1 | GET | `/event-wizard/{eventId}/packages` | — | `{ success, data: [ { id, name_ar, name_en, price (ILS), max_guests, features[], is_popular } ] }` | Yes |
+| 1b | GET | `/event-wizard/packages` | `institution_id?` | The same list before a draft exists (the wizard's first step offers the packages, as the portal does). `institution_id` = the institution the occasion is for: its own packages and prices | Yes |
 | 2 | POST | `/event-wizard/{eventId}/package` | `{ package_id*, is_custom_package?, custom_guest_count?, custom_service_ids?, custom_channels?, custom_features? }` | `{ success }` | Yes |
 
 ### Step 7: Invoice & Submit

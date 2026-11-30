@@ -7,10 +7,12 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/widgets/loading/mk_spinner.dart';
 import '../../../../injection_container.dart' as di;
 import '../../domain/usecases/staff_review_usecases.dart';
+import 'staff_pdf_handoff.dart';
 
 /// Opens a private file of a review (an ID photo, a certificate) full
-/// screen. It is fetched when asked for, shown from memory and gone when
-/// the page closes; the server records who opened an ID photo.
+/// screen. It is fetched when asked for; a picture is shown from memory, a
+/// PDF is handed to the phone's reader, and both are gone when the page
+/// closes. The server records who opened an ID photo.
 Future<void> showStaffFile(BuildContext context, StaffFile file, {required String title, OpenStaffFileUseCase? open}) {
   return Navigator.of(context).push(
     MaterialPageRoute<void>(
@@ -62,12 +64,14 @@ class _StaffFileViewerState extends State<StaffFileViewer> {
             ? OutlinedButton(onPressed: _load, child: Text(context.tr('common_retry')))
             : bytes == null
                 ? const MkSpinner()
-                : InteractiveViewer(
+                : isPdf(bytes)
+                    ? StaffPdfHandoff(bytes: bytes, name: widget.title)
+                    : InteractiveViewer(
                     maxScale: 6,
                     child: Image.memory(
                       bytes,
                       fit: BoxFit.contain,
-                      // A PDF or a damaged file: say so instead of a broken picture.
+                      // A damaged file: say so instead of a broken picture.
                       errorBuilder: (context, _, _) => Padding(
                         padding: const EdgeInsets.all(24),
                         child: Text(

@@ -9,6 +9,8 @@ import '../../data/lan/lan_protocol.dart';
 import '../../domain/entities/door_entities.dart';
 import 'qr_camera_screen.dart';
 
+part 'door_staff_entry_screen_section.dart';
+
 /// Door staff sign in, with no Maktoob account:
 ///  - the door code the host shared (needs internet once, then works offline);
 ///  - a scanner account assigned to the venue;
@@ -116,7 +118,7 @@ class _DoorStaffEntryScreenState extends State<DoorStaffEntryScreen> {
           padding: const EdgeInsetsDirectional.all(AppSpacing.md),
           children: [
             if (_busy) const LinearProgressIndicator(minHeight: 2),
-            Text(t.translate('door_staff_desc'), style: const TextStyle(color: AppColors.gray700, height: 1.5)),
+            Text(t.translate('door_staff_desc'), style: TextStyle(color: context.textTertiary, height: 1.5)),
             AppSpacing.verticalSpace16,
             TextField(
               key: const Key('door_staff_name'),
@@ -194,7 +196,7 @@ class _DoorStaffEntryScreenState extends State<DoorStaffEntryScreen> {
                   AppSpacing.verticalSpace12,
                   OutlinedButton(onPressed: _scannerLogin, child: Text(t.translate('door_staff_scanner_login'))),
                 ] else if (_scannerEvents.isEmpty)
-                  Text(t.translate('door_staff_no_events'), style: const TextStyle(color: AppColors.gray600))
+                  Text(t.translate('door_staff_no_events'), style: TextStyle(color: context.textSecondary))
                 else ...[
                   Text(t.translate('door_staff_choose_event'), style: const TextStyle(fontWeight: FontWeight.w600)),
                   for (final e in _scannerEvents)
@@ -213,40 +215,4 @@ class _DoorStaffEntryScreenState extends State<DoorStaffEntryScreen> {
       ),
     );
   }
-}
-
-class _Section extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String desc;
-  final List<Widget> children;
-
-  const _Section({required this.icon, required this.title, required this.desc, required this.children});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.md),
-        padding: const EdgeInsetsDirectional.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: AppSpacing.borderRadiusMd,
-          border: Border.all(color: AppColors.gray200),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: AppColors.primaryDark),
-                AppSpacing.horizontalSpace8,
-                Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16))),
-              ],
-            ),
-            AppSpacing.verticalSpace4,
-            Text(desc, style: const TextStyle(color: AppColors.gray600, height: 1.4)),
-            AppSpacing.verticalSpace12,
-            ...children,
-          ],
-        ),
-      );
 }

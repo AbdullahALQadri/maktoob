@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/app_spacing.dart';
-import '../../data/models/door_models.dart';
+import '../../domain/entities/door_admin_entities.dart';
 
 /// Who came each day of an event of several days (nothing for a one-day
 /// event): each day counts its own attendance, a return within a day does not.
@@ -30,7 +30,7 @@ class DoorDaysReport extends StatelessWidget {
               padding: const EdgeInsetsDirectional.all(AppSpacing.smd),
               decoration: BoxDecoration(
                 borderRadius: AppSpacing.borderRadiusMd,
-                border: Border.all(color: AppColors.gray200),
+                border: Border.all(color: context.borderColor),
               ),
               child: Row(
                 children: [
@@ -45,7 +45,7 @@ class DoorDaysReport extends StatelessWidget {
                         .translate('door_report_gate_count')
                         .replaceAll('{guests}', '${days[i].guests}')
                         .replaceAll('{companions}', '${days[i].companions}'),
-                    style: const TextStyle(color: AppColors.gray600),
+                    style: TextStyle(color: context.textSecondary),
                   ),
                 ],
               ),

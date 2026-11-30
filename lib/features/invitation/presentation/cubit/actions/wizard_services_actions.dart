@@ -1,15 +1,15 @@
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/models/extra_service_model.dart';
+import '../../../domain/entities/extra_service.dart';
 import '../invitation_state.dart';
 import 'wizard_deps.dart';
 
 /// Step 4: extra services and their levels.
 mixin WizardServicesActions on Cubit<InvitationState>, WizardDeps {
   /// Toggle service selection. With [optionId] the service is (re)selected at that level.
-  void toggleService(ExtraServiceModel service, {int? optionId}) {
-    final currentSelected = List<ExtraServiceModel>.from(state.selectedServices);
+  void toggleService(ExtraService service, {int? optionId}) {
+    final currentSelected = List<ExtraService>.from(state.selectedServices);
     final existingIndex = currentSelected.indexWhere((s) => s.id == service.id);
 
     if (existingIndex >= 0 && optionId == null) {

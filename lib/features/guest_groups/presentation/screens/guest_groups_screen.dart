@@ -81,7 +81,10 @@ class GuestGroupsScreen extends StatelessWidget {
                                 );
                               }
                               final group = overview.groups[index - 1];
-                              return GuestGroupTile(group: group, onTap: () => _open(context, group));
+                              return GuestGroupTile(
+                                group: group,
+                                onTap: group.pending ? null : () => _open(context, group),
+                              );
                             },
                           ),
                         ),

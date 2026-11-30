@@ -20,7 +20,7 @@ class EventDateTimeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.gray200),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,7 +102,7 @@ class EventDateTimeField extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.gray500,
+              color: context.iconSecondary,
             ),
           ),
         ),
@@ -112,16 +112,16 @@ class EventDateTimeField extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             decoration: BoxDecoration(
-              color: AppColors.surfaceBg,
+              color: context.scaffoldBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.gray200),
+              border: Border.all(color: context.borderColor),
             ),
             child: Row(
               children: [
                 Icon(icon,
                     color: iconActive
                         ? AppColors.primaryColor
-                        : AppColors.gray500,
+                        : context.iconSecondary,
                     size: 20),
                 const SizedBox(width: 10),
                 Expanded(
@@ -131,7 +131,7 @@ class EventDateTimeField extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: filled ? FontWeight.w600 : FontWeight.w500,
                       color:
-                          filled ? context.textPrimary : AppColors.gray400,
+                          filled ? context.textPrimary : context.hintColor,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),

@@ -47,13 +47,6 @@ class ScannerHeader extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [AppColors.primaryColor, AppColors.tertiaryColor],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryColor.withValues(alpha: 0.4),
-            blurRadius: context.dynamicWidth(0.051),
-            offset: Offset(0, context.dynamicHeight(0.012)),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/error/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/entities/guest_group.dart';
 import '../../domain/usecases/guest_group_usecases.dart';
@@ -30,8 +31,10 @@ class GuestGroupsCubit extends Cubit<GuestGroupsState> {
     final result = await createGroup(name);
     if (isClosed) return null;
     final group = result.fold((_) => null, (g) => g);
+    final queued = result.fold((failure) => failure is QueuedOfflineFailure, (_) => false);
     emit(state.copyWith(busy: false, message: result.fold((failure) => failure.message ?? '', (_) => null)));
-    if (group != null) await load();
+    // Made with no connection: it shows at once, marked as waiting.
+    if (group != null || queued) await load();
     return group;
   }
 }

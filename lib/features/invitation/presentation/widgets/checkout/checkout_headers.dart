@@ -43,7 +43,7 @@ class CheckoutSectionLabel extends StatelessWidget {
       style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w600,
-        color: AppColors.gray500,
+        color: context.iconSecondary,
         letterSpacing: 0.6,
       ),
     );

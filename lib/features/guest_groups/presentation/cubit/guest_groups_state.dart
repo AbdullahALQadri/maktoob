@@ -30,13 +30,23 @@ class GuestGroupsState extends Equatable {
 
 /// One open group.
 class GuestGroupState extends Equatable {
-  const GuestGroupState({this.group, this.loading = true, this.busy = false, this.message, this.deleted = false});
+  const GuestGroupState({
+    this.group,
+    this.loading = true,
+    this.busy = false,
+    this.message,
+    this.deleted = false,
+    this.imported,
+  });
 
   final GuestGroup? group;
   final bool loading;
   final bool busy;
   final String? message;
   final bool deleted;
+
+  /// One-off: how many people a file just added.
+  final int? imported;
 
   GuestGroupState copyWith({GuestGroup? group, bool? loading, bool? busy, String? message, bool? deleted}) =>
       GuestGroupState(
@@ -48,5 +58,5 @@ class GuestGroupState extends Equatable {
       );
 
   @override
-  List<Object?> get props => [group, loading, busy, message, deleted];
+  List<Object?> get props => [group, loading, busy, message, deleted, imported];
 }

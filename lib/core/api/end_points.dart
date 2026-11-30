@@ -59,6 +59,7 @@ class Endpoints {
 
   // Page 6 - Packages
   static String wizardPackages(int eventId) => '/event-wizard/$eventId/packages';
+  static const String wizardClientPackages = '/event-wizard/packages'; // before the draft exists
   static String wizardSelectPackage(int eventId) => '/event-wizard/$eventId/package';
 
   // Page 7 - Invoice & Save
@@ -118,6 +119,7 @@ class Endpoints {
   static String guestGroup(int id) => '/guest-groups/$id';
   static String guestGroupGuests(int id) => '/guest-groups/$id/guests';
   static String guestGroupGuest(int id, int guestId) => '/guest-groups/$id/guests/$guestId';
+  static String guestGroupImport(int id) => '/guest-groups/$id/import'; // multipart `file`
   static const String guests = '/guests';
   static String guest(int id) => '/guests/$id';
 

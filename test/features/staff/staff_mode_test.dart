@@ -4,14 +4,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maktoob/config/locale/app_localizations_setup.dart';
 import 'package:maktoob/core/error/failures.dart';
+import 'package:get_it/get_it.dart';
+import 'package:maktoob/features/staff/data/models/staff_detail_models.dart';
 import 'package:maktoob/features/staff/data/models/staff_models.dart';
+import 'package:maktoob/features/staff/domain/entities/staff_detail_entities.dart';
 import 'package:maktoob/features/staff/domain/entities/staff_entities.dart';
 import 'package:maktoob/features/staff/domain/repositories/staff_repository.dart';
+import 'package:maktoob/features/staff/domain/usecases/staff_detail_usecases.dart';
 import 'package:maktoob/features/staff/domain/usecases/staff_usecases.dart';
+import 'package:maktoob/features/staff/presentation/cubit/staff_list_cubit.dart';
 import 'package:maktoob/features/staff/presentation/cubit/staff_load_cubit.dart';
 import 'package:maktoob/features/staff/presentation/cubit/staff_request_cubit.dart';
 import 'package:maktoob/features/staff/presentation/cubit/staff_session_cubit.dart';
+import 'package:maktoob/features/staff/presentation/screens/staff_client_screen.dart';
+import 'package:maktoob/features/staff/presentation/screens/staff_event_screen.dart';
 import 'package:maktoob/features/staff/presentation/screens/staff_login_screen.dart';
+import 'package:maktoob/features/staff/presentation/screens/staff_shell.dart';
 import 'package:maktoob/features/staff/presentation/screens/staff_request_screen.dart';
 import 'package:maktoob/features/staff/presentation/widgets/staff_clients_view.dart';
 import 'package:maktoob/features/staff/presentation/widgets/staff_events_view.dart';
@@ -71,17 +79,66 @@ class _Repo implements StaffRepository {
     return const Right(unit);
   }
 
+  /// Two pages of clients: the first says more follows.
   @override
-  StaffResult<List<StaffClientRow>> clients({String search = ''}) async => Right([
-        if ('عبد الرحمن'.contains(search) || search.isEmpty)
+  StaffResult<StaffRows<StaffClientRow>> clients({String search = '', int page = 1}) async => Right(StaffRows([
+        if (page == 1 && ('عبد الرحمن'.contains(search) || search.isEmpty))
           const StaffClientRow(id: 1, name: 'عبد الرحمن محمد أبو شمالة', phone: '+970599000111', eventsCount: 4),
-      ]);
+        if (page == 2) const StaffClientRow(id: 2, name: 'سارة أحمد', phone: '+970599000222'),
+      ], hasMore: page == 1 && search.isEmpty));
 
   @override
-  StaffResult<List<StaffEventRow>> events({String search = ''}) async => Right([
-        StaffEventRow(id: 9, title: 'زفاف أحمد وليلى', status: 'active', date: DateTime(2026, 12, 4, 19), clientName: 'أحمد'),
-      ]);
+  StaffResult<StaffRows<StaffEventRow>> events({String search = '', int page = 1}) async => Right(StaffRows([_event]));
+
+  @override
+  StaffResult<StaffClientDetail> client(int id) async => Right(StaffDetailModels.client(_clientJson));
+
+  @override
+  StaffResult<StaffEventDetail> event(int id) async => Right(StaffDetailModels.event(_eventJson));
 }
+
+final _event =
+    StaffEventRow(id: 9, title: 'زفاف أحمد وليلى', status: 'active', date: DateTime(2026, 12, 4, 19), clientName: 'أحمد');
+
+const _clientJson = <String, dynamic>{
+  'client': {
+    'id': 1,
+    'name': 'عبد الرحمن محمد عبد الله أبو شمالة',
+    'phone': '+970599000111',
+    'email': 'abdulrahman.abushamala@example.test',
+    'account_type': 'institution',
+    'is_verified': 1,
+    'is_active': 0,
+    'identity_status': 'verified',
+    'events_count': 4,
+    'payments_count': 3,
+    'created_at': '2026-03-01T10:00:00Z',
+    'events': [
+      {'id': 9, 'title': 'المؤتمر السنوي الثالث للعمل الأهلي في قطاع غزة', 'status': 'active', 'event_date': '2026-12-04 19:00:00'},
+    ],
+  },
+  'institution': {'id': 4, 'name_ar': 'جمعية الأمل الخيرية للتنمية والإغاثة', 'status': 'approved'},
+};
+
+const _eventJson = <String, dynamic>{
+  'event': {
+    'id': 9,
+    'title': 'المؤتمر السنوي الثالث للعمل الأهلي في قطاع غزة',
+    'status': 'active',
+    'event_date': '2026-12-04 19:00:00',
+    'client': {'id': 1, 'name': 'عبد الرحمن أبو شمالة', 'phone': '+970599000111'},
+    'event_type': {'name_ar': 'مؤتمر'},
+    'custom_venue_name_ar': 'قاعة رشاد الشوا، غزة',
+    'invitations_count': 180,
+    'attending_count': 120,
+    'not_attending_count': 14,
+    'checked_in_count': 96,
+  },
+  'amount_due': '400.00',
+  'amount_paid': '400.00',
+  'invitations_limit': 200,
+  'package': {'id': 3, 'name_ar': 'الباقة الذهبية'},
+};
 
 Widget _app(Widget home, Locale locale) => MaterialApp(
       locale: locale,
@@ -116,6 +173,80 @@ void main() {
     expect(request.isUpgrade, isTrue);
     expect(request.imageUrls.single, contains('r.jpg'));
     expect(StaffModels.client({'id': 1, 'name': 'x', 'is_verified': 1, 'account_type': 'institution'}).isInstitution, isTrue);
+  });
+
+  test('a member sees only what the role opens; a super admin sees everything', () {
+    final officer = StaffModels.user({'name': 'منى'}, permissions: ['payment-requests.review', 'clients.view']);
+    expect(officer.can('payment-requests.review'), isTrue);
+    expect(officer.can('events.view'), isFalse);
+    expect(StaffModels.user({'name': 'x', 'is_super_admin': true}).can('team.manage'), isTrue);
+  });
+
+  test('a long list is read a page at a time, and a new search starts over', () async {
+    final repo = _Repo();
+    final clients = StaffListCubit<StaffClientRow>(GetStaffClientsUseCase(repo).call);
+    await clients.load();
+    expect(clients.state.rows, hasLength(1));
+    expect(clients.state.hasMore, isTrue);
+
+    await clients.more();
+    expect(clients.state.rows?.map((c) => c.id), [1, 2]);
+    expect(clients.state.hasMore, isFalse);
+    await clients.more(); // nothing further: nothing is asked
+    expect(clients.state.rows, hasLength(2));
+
+    await clients.load('عبد');
+    expect(clients.state.rows?.single.id, 1);
+    expect(clients.state.hasMore, isFalse);
+    await clients.close();
+  });
+
+  test('reads a client and an occasion as staff look them up', () {
+    final page = StaffDetailModels.page({
+      'data': [
+        {'id': 1, 'name': 'x'},
+      ],
+      'meta': {'current_page': 1, 'last_page': 3},
+    }, StaffModels.client);
+    expect(page.hasMore, isTrue);
+
+    final client = StaffDetailModels.client(_clientJson);
+    expect(client.isActive, isFalse);
+    expect(client.identityStatus, 'verified');
+    expect(client.institutionId, 4);
+    expect(client.recentEvents.single.id, 9);
+
+    final event = StaffDetailModels.event(_eventJson);
+    expect((event.amountDue, event.amountPaid), (400, 400));
+    expect(event.invitationsLimit, 200);
+    expect(event.venueName, contains('رشاد الشوا'));
+    expect(event.clientId, 1);
+  });
+
+  testWidgets('the tabs follow the role: a payments officer has no events tab', (tester) async {
+    final repo = _Repo();
+    GetIt.I.registerSingleton<GetStaffTodayUseCase>(GetStaffTodayUseCase(repo));
+    addTearDown(GetIt.I.reset);
+    final session = StaffSessionCubit(
+      signIn: SignInStaffUseCase(repo),
+      restore: RestoreStaffUseCase(repo),
+      signOut: SignOutStaffUseCase(repo),
+    );
+    addTearDown(session.close);
+    const officer = StaffUser(name: 'منى', permissions: {'payment-requests.review', 'clients.view'});
+    // A phone: the tabs are a bottom bar.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(_app(BlocProvider.value(value: session, child: const StaffShell(user: officer)), const Locale('en')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    expect(find.byType(NavigationDestination), findsNWidgets(3));
+    expect(find.text('Events'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   test('the team signs in, is found again on this phone, and signs out', () async {
@@ -198,14 +329,16 @@ void main() {
           );
           final today = StaffLoadCubit<StaffToday>((_) => repo.today());
           final requests = StaffLoadCubit<List<StaffPaymentRequest>>((_) => repo.paymentRequests());
-          final clients = StaffLoadCubit<List<StaffClientRow>>((search) => repo.clients(search: search));
-          final events = StaffLoadCubit<List<StaffEventRow>>((search) => repo.events(search: search));
+          final clients = StaffListCubit<StaffClientRow>(GetStaffClientsUseCase(repo).call);
+          final events = StaffListCubit<StaffEventRow>(GetStaffEventsUseCase(repo).call);
+          final client = StaffLoadCubit<StaffClientDetail>((_) => repo.client(1));
+          final event = StaffLoadCubit<StaffEventDetail>((_) => repo.event(9));
           final request = StaffRequestCubit(
             getRequest: GetStaffPaymentRequestUseCase(repo),
             review: ReviewStaffPaymentRequestUseCase(repo),
             id: 5,
           );
-          for (final cubit in <Cubit<dynamic>>[session, today, requests, clients, events, request]) {
+          for (final cubit in <Cubit<dynamic>>[session, today, requests, clients, events, request, client, event]) {
             addTearDown(cubit.close);
           }
           await tester.runAsync(() async {
@@ -215,6 +348,8 @@ void main() {
             await clients.load();
             await events.load();
             await request.load();
+            await client.load();
+            await event.load();
           });
 
           Future<void> show(Widget page) async {
@@ -236,11 +371,28 @@ void main() {
           await show(Scaffold(body: BlocProvider.value(value: requests, child: const StaffRequestsList())));
           expect(find.byKey(const Key('staff_request_5')), findsOneWidget);
 
-          await show(Scaffold(body: BlocProvider.value(value: clients, child: const StaffClientsList())));
+          await show(Scaffold(body: BlocProvider.value(value: clients, child: StaffClientsList(onOpen: (_) {}))));
           expect(find.byKey(const Key('staff_client_1')), findsOneWidget);
+          expect(find.byKey(const Key('staff_more')), findsOneWidget);
 
-          await show(Scaffold(body: BlocProvider.value(value: events, child: const StaffEventsList())));
+          await show(Scaffold(body: BlocProvider.value(value: events, child: StaffEventsList(onOpen: (_) {}))));
           expect(find.byKey(const Key('staff_event_9')), findsOneWidget);
+
+          // A client's page: the long name, the deactivated note, the institution file, the occasions.
+          await show(BlocProvider.value(value: client, child: const StaffClientScreen()));
+          expect(find.textContaining('أبو شمالة'), findsWidgets);
+          await tester.scrollUntilVisible(find.byKey(const Key('staff_event_9')), 200, scrollable: find.byType(Scrollable).first);
+          expect(tester.takeException(), isNull);
+
+          await show(BlocProvider.value(value: event, child: const StaffEventScreen()));
+          await tester.scrollUntilVisible(
+            find.byKey(const Key('staff_event_client')),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          expect(find.byKey(const Key('staff_event_client')), findsOneWidget);
+          await tester.scrollUntilVisible(find.textContaining('الباقة الذهبية'), 200, scrollable: find.byType(Scrollable).first);
+          expect(tester.takeException(), isNull);
 
           await show(BlocProvider.value(value: request, child: const StaffRequestScreen()));
           expect(find.byKey(const Key('staff_approve')), findsOneWidget);

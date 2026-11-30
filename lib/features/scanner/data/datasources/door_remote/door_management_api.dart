@@ -34,11 +34,11 @@ mixin _DoorManagementApi {
 
   Future<void> deleteGate(DoorSession s, int id) => http.request(s, 'DELETE', '${_base(s)}/gates/$id');
 
-  Future<List<DoorCodeModel>> codes(DoorSession s) async =>
-      _list(await http.request(s, 'GET', '${_base(s)}/codes')).map(DoorCodeModel.fromJson).toList();
+  Future<List<DoorCode>> codes(DoorSession s) async =>
+      _list(await http.request(s, 'GET', '${_base(s)}/codes')).map(DoorJson.code).toList();
 
   Future<DoorCodeCreated> createCode(DoorSession s, {String? label, int? gateId, int? maxDevices}) async =>
-      DoorCodeCreated.fromJson(
+      DoorJson.codeCreated(
         _data(
           await http.request(
             s,
@@ -55,8 +55,8 @@ mixin _DoorManagementApi {
 
   Future<void> cancelCode(DoorSession s, int id) => http.request(s, 'DELETE', '${_base(s)}/codes/$id');
 
-  Future<List<DoorDeviceModel>> devices(DoorSession s) async =>
-      _list(await http.request(s, 'GET', '${_base(s)}/devices')).map(DoorDeviceModel.fromJson).toList();
+  Future<List<DoorDevice>> devices(DoorSession s) async =>
+      _list(await http.request(s, 'GET', '${_base(s)}/devices')).map(DoorJson.device).toList();
 
   Future<void> removeDevice(DoorSession s, int id) => http.request(s, 'DELETE', '${_base(s)}/devices/$id');
 }

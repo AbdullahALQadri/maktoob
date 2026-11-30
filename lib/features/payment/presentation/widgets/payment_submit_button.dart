@@ -40,17 +40,6 @@ class PaymentSubmitButton extends StatelessWidget {
                   )
                 : null,
             color: canSubmit ? null : context.borderColor,
-            boxShadow: canSubmit
-                ? [
-                    BoxShadow(
-                      color: uploadSuccess
-                          ? AppColors.green600.withValues(alpha: 0.3)
-                          : AppColors.primaryColor.withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
-                : null,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,

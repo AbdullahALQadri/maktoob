@@ -41,16 +41,6 @@ class _FakeApi implements ApiConsumer {
   Future<dynamic> postWithImage(String path,
           {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async =>
       _call('POST', path);
-
-  @override
-  Future<dynamic> postCreateService(String path,
-          {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async =>
-      _call('POST', path);
-
-  @override
-  Future<dynamic> postRegister(String path,
-          {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async =>
-      _call('POST', path);
 }
 
 const _freeTrialAr = 'استخدمت تجربتك المجانية من قبل على هذا الرقم. اختر باقة للمتابعة.';
@@ -82,7 +72,7 @@ Future<InvitationCubit> _saveFailingWith(Object error) async {
     return {'data': {'event_id': 9}};
   });
   final cubit = _cubit(api);
-  cubit.selectPackage(const PackageModel(id: 1, name: 'Free', nameAr: 'مجانية', price: 0));
+  cubit.selectPackage(const WizardPackage(id: 1, name: 'Free', nameAr: 'مجانية', price: 0));
   await cubit.saveAndSend(openWhatsApp: false);
   return cubit;
 }

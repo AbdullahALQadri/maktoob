@@ -13,12 +13,16 @@ class GuestGroupCubit extends Cubit<GuestGroupState> {
     required this.changeGroup,
     required this.deleteGroup,
     required this.groupId,
+    this.importFile,
   }) : super(const GuestGroupState());
 
   final GetGuestGroupUseCase getGroup;
   final ChangeGuestGroupUseCase changeGroup;
   final DeleteGuestGroupUseCase deleteGroup;
   final int groupId;
+
+  /// Null where files cannot be picked (tests of the other actions).
+  final ImportGuestGroupFileUseCase? importFile;
 
   Future<void> load() async {
     final result = await getGroup(groupId);
@@ -31,8 +35,24 @@ class GuestGroupCubit extends Cubit<GuestGroupState> {
 
   Future<bool> rename(String name) => _change(GuestGroupChange.rename(groupId, name));
 
-  Future<bool> addGuest(String name, String phone) =>
-      _change(GuestGroupChange.add(groupId, [GroupGuest(name: name, phone: phone)]));
+  Future<bool> addGuest(String name, String phone, {int? relationId, String? note}) => _change(
+        GuestGroupChange.add(groupId, [GroupGuest(name: name, phone: phone, relationId: relationId, note: note)]),
+      );
+
+  Future<bool> updateGuest(int guestId, {int? relationId, String? note}) =>
+      _change(GuestGroupChange.details(groupId, guestId, relationId: relationId, note: note));
+
+  /// Adds the people listed in a spreadsheet.
+  Future<void> import(String path, String fileName) async {
+    final before = state.group?.guests.length ?? 0;
+    emit(state.copyWith(busy: true));
+    final result = await importFile!(groupId, path, fileName);
+    if (isClosed) return;
+    emit(result.fold(
+      (failure) => state.copyWith(busy: false, message: failure.message ?? ''),
+      (group) => GuestGroupState(group: group, loading: false, imported: group.guests.length - before),
+    ));
+  }
 
   Future<bool> removeGuest(int guestId) => _change(GuestGroupChange.remove(groupId, guestId));
 
@@ -53,8 +73,13 @@ class GuestGroupCubit extends Cubit<GuestGroupState> {
     if (group == null) return null;
     final guests = change.removeGuestId != null
         ? group.guests.where((g) => g.id != change.removeGuestId).toList()
-        : [...group.guests, ...change.addGuests];
-    return GuestGroup(id: group.id, name: change.name ?? group.name, guestsCount: guests.length, guests: guests);
+        : change.updateGuestId != null
+            ? [
+                for (final g in group.guests)
+                  g.id == change.updateGuestId ? g.withDetails(relationId: change.relationId, note: change.note) : g,
+              ]
+            : [...group.guests, ...change.addGuests];
+    return group.copyWith(name: change.name, guests: guests);
   }
 
   /// True when the change was saved (or queued for when the connection

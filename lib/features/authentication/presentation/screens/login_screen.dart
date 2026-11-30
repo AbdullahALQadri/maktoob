@@ -8,6 +8,8 @@ import '../cubit/auth_state.dart';
 import '../widgets/login_staff_links.dart';
 import '../widgets/widgets.dart';
 
+part 'register_link.dart';
+
 /// Login screen with modern glassmorphism design.
 class LoginScreen extends StatefulWidget {
   final VoidCallback? onRegisterTap;
@@ -212,50 +214,6 @@ class _WelcomeText extends StatelessWidget {
           t.translate('auth_sign_in_subtitle'),
           style: AppTextStyles.bodyLarge.copyWith(
             color: Colors.white.withValues(alpha: 0.9),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _RegisterLink extends StatelessWidget {
-  final VoidCallback? onTap;
-
-  const _RegisterLink({this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          t.translate('auth_no_account'),
-          style: AppTextStyles.bodyMedium.copyWith(
-            color: Colors.white.withValues(alpha: 0.95),
-          ),
-        ),
-        GestureDetector(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Text(
-              t.translate('auth_register_now'),
-              style: AppTextStyles.labelMedium.primary.bold,
-            ),
           ),
         ),
       ],

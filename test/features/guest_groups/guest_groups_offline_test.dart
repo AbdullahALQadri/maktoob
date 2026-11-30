@@ -2,6 +2,10 @@ import 'package:dartz/dartz.dart' as dartz;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maktoob/core/error/exceptions.dart';
 import 'package:maktoob/core/error/failures.dart';
+import 'package:maktoob/features/guest_groups/presentation/cubit/guest_groups_cubit.dart';
+import 'package:maktoob/core/usecases/usecase.dart';
+import 'package:maktoob/core/offline/pending_actions_queue.dart';
+import 'package:maktoob/core/network/network_info.dart';
 import 'package:maktoob/features/guest_groups/data/datasources/guest_groups_remote_data_source.dart';
 import 'package:maktoob/features/guest_groups/data/repositories/guest_groups_repository_impl.dart';
 import 'package:maktoob/features/guest_groups/domain/entities/guest_group.dart';
@@ -45,10 +49,82 @@ class _Remote implements GuestGroupsRemoteDataSource {
   Future<GuestGroup> removeGuest(int id, int guestId) => _answer('remove', _group);
 
   @override
+  Future<GuestGroup> updateGuest(int id, int guestId, {int? relationId, String? note}) => _answer('update', _group);
+
+  @override
+  Future<GuestGroup> importFile(int id, String path, String fileName) => _answer('import', _group);
+
+  @override
   Future<void> delete(int id) => _answer('delete', null);
 }
 
+/// The offline queue, in memory.
+class _Queue implements PendingActionsQueue {
+  final actions = <PendingAction>[];
+
+  @override
+  Future<int> enqueue({
+    required String label,
+    required String method,
+    required String path,
+    Map<String, dynamic>? body,
+    Map<String, String> labelArgs = const {},
+    String owner = 'client',
+  }) async {
+    actions.add(PendingAction(
+      id: actions.length + 1,
+      label: label,
+      labelArgs: labelArgs,
+      method: method,
+      path: path,
+      body: body,
+      idempotencyKey: 'key-${actions.length}',
+      status: 'pending',
+      attempts: 0,
+      lastError: null,
+      createdAt: DateTime(2026),
+    ));
+    return actions.length;
+  }
+
+  @override
+  Future<List<PendingAction>> all() async => actions;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Network implements NetworkInfo {
+  _Network(this.remote);
+
+  final _Remote remote;
+
+  @override
+  Future<bool> get isConnected async => !remote.offline;
+}
+
+
 void main() {
+  test('a group made with no connection shows at once, waiting, and only once', () async {
+    final remote = _Remote();
+    final queue = _Queue();
+    final repo = GuestGroupsRepositoryImpl(remoteDataSource: remote, networkInfo: _Network(remote), pendingActions: queue);
+    final list = GuestGroupsCubit(getGroups: _CachedGroups(repo), createGroup: CreateGuestGroupUseCase(repo));
+    await list.load();
+    remote.offline = true;
+
+    expect(await list.create('الزملاء'), isNull);
+    final waiting = list.state.groups.where((g) => g.pending).toList();
+    expect(waiting.single.name, 'الزملاء');
+    expect(list.state.groups.map((g) => g.name), ['الزملاء', 'العائلة']);
+
+    // A queued group the server already has (sent, queue not emptied yet) is not doubled.
+    await queue.enqueue(label: 'offline_action_group_create', method: 'POST', path: '/guest-groups', body: {'name': 'العائلة'});
+    await list.load();
+    expect(list.state.groups.map((g) => g.name), ['الزملاء', 'العائلة']);
+    await list.close();
+  });
+
   test('without a queue, a change with no connection is a plain network failure', () async {
     final repo = GuestGroupsRepositoryImpl(remoteDataSource: _Remote()..offline = true);
     final result = await repo.rename(3, 'الأهل');
@@ -110,5 +186,22 @@ class _QueuedWhenOffline extends GuestGroupsRepositoryImpl {
     if (result.isRight()) return result;
     queued.add(name);
     return const dartz.Left(QueuedOfflineFailure());
+  }
+}
+
+/// Reads the list like the app does offline: from the last good answer.
+class _CachedGroups extends GetGuestGroupsUseCase {
+  _CachedGroups(this.repo) : super(repo);
+
+  final GuestGroupsRepositoryImpl repo;
+
+  @override
+  Future<dartz.Either<Failure, GuestGroupsOverview>> call(NoParams params) async {
+    final remote = repo.remoteDataSource as _Remote;
+    final wasOffline = remote.offline;
+    remote.offline = false;
+    final result = await repo.groups();
+    remote.offline = wasOffline;
+    return result;
   }
 }

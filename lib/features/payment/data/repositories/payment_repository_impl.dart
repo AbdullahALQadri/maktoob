@@ -8,6 +8,7 @@ import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../domain/entities/bank_details_entity.dart';
 import '../../domain/entities/payment_entity.dart';
+import '../../domain/entities/payment_funder.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/repositories/payment_repository.dart';
 import '../datasources/payment_remote_data_source.dart';
@@ -27,6 +28,7 @@ class PaymentRepositoryImpl implements PaymentRepository {
     String? walletProvider,
     String? endpoint,
     String? currency,
+    PaymentFunder? funder,
   }) async {
     try {
       final result = await remoteDataSource.uploadInvoice(
@@ -36,6 +38,7 @@ class PaymentRepositoryImpl implements PaymentRepository {
         walletProvider: walletProvider,
         endpoint: endpoint,
         currency: currency,
+        funder: funder,
       );
       return Right(result);
     } on ServerException catch (e) {

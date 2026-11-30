@@ -10,6 +10,7 @@ import '../../../../core/utils/storage/secure_storage_service.dart';
 import '../models/bank_details_model.dart';
 import '../models/payment_model.dart';
 import '../../domain/entities/payment_entity.dart';
+import '../../domain/entities/payment_funder.dart';
 import '../../domain/entities/payment_method.dart';
 
 abstract class PaymentRemoteDataSource {
@@ -20,6 +21,7 @@ abstract class PaymentRemoteDataSource {
     String? walletProvider,
     String? endpoint,
     String? currency,
+    PaymentFunder? funder,
   });
   /// [currency]: that currency's own account when one is set up.
   Future<BankDetailsModel> getBankDetails({String? currency});
@@ -47,6 +49,7 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
     required PaymentMethod method,
     String? walletProvider,
     String? currency,
+    PaymentFunder? funder,
   }) {
     final provider = walletProvider?.trim();
     return {
@@ -56,6 +59,7 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
         'wallet_provider': provider,
       // The client picks the currency; the server quotes and records the amount.
       if (currency != null && currency != 'ILS') 'original_currency': currency,
+      ...?funder?.fields,
     };
   }
 
@@ -67,6 +71,7 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
     String? walletProvider,
     String? endpoint,
     String? currency,
+    PaymentFunder? funder,
   }) async {
     _progressController.add(0.0);
 
@@ -77,6 +82,7 @@ class PaymentRemoteDataSourceImpl implements PaymentRemoteDataSource {
       method: method,
       walletProvider: walletProvider,
       currency: currency,
+      funder: funder,
     ));
     if (method.requiresReceipt) {
       for (final file in files) {

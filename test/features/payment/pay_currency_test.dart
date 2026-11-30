@@ -1,3 +1,6 @@
+import 'package:maktoob/features/payment/presentation/widgets/payment_funder_fields.dart';
+import 'package:maktoob/features/payment/domain/entities/payment_funder.dart';
+import 'package:maktoob/features/payment/data/datasources/pay_currency_remote_data_source.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,7 +35,7 @@ class _Repo implements PayCurrencyRepository {
   final Either<Failure, PayCurrencies> answer;
 
   @override
-  Future<Either<Failure, PayCurrencies>> currenciesFor(String eventId) async => answer;
+  Future<Either<Failure, PayCurrencies>> currenciesFor(String eventId, {String? endpoint}) async => answer;
 }
 
 PayCurrencyCubit _cubit(Either<Failure, PayCurrencies> answer) =>
@@ -147,5 +150,56 @@ void main() {
         });
       }
     }
+  });
+
+  test('what is paid decides the quote: the event, more invitations or extra services', () {
+    expect(payCurrencyQuery('7', null), {'event_id': '7'});
+    expect(
+      payCurrencyQuery('7', '/payment-requests/upgrade?target_package_id=3'),
+      {'event_id': '7', 'kind': 'upgrade', 'target_package_id': '3'},
+    );
+    expect(
+      payCurrencyQuery('7', '/payment-requests/upgrade?custom_invitations=250'),
+      {'event_id': '7', 'kind': 'upgrade', 'custom_invitations': '250'},
+    );
+    expect(payCurrencyQuery('7', '/events/7/add-ons/pay'), {'event_id': '7', 'kind': 'services'});
+  });
+
+  test('a funder sends only what was filled', () {
+    expect(const PaymentFunder().fields, isEmpty);
+    final fields = PaymentRemoteDataSourceImpl.buildPaymentRequestFields(
+      eventId: '7',
+      method: PaymentMethod.cash,
+      currency: 'USD',
+      funder: const PaymentFunder(payerType: 'donor', payerName: ' Relief Fund ', reference: 'PO-77'),
+    );
+    expect(fields['original_currency'], 'USD');
+    expect(fields['payer_type'], 'donor');
+    expect(fields['payer_name'], 'Relief Fund');
+    expect(fields['funding_reference'], 'PO-77');
+    expect(fields.containsKey('bank_route'), isFalse);
+  });
+
+  testWidgets('the funder section opens on a tap and reports what is typed', (tester) async {
+    PaymentFunder? reported;
+    await tester.runAsync(() async {
+      await tester.pumpWidget(MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizationsSetup.supportedLocales,
+        localizationsDelegates: AppLocalizationsSetup.localizationsDelegates,
+        home: Scaffold(
+          body: SingleChildScrollView(child: PaymentFunderFields(onChanged: (f) => reported = f)),
+        ),
+      ));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('funder_payer_name')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('funder_toggle')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('funder_payer_name')), 'Relief Fund');
+    expect(reported?.fields, {'payer_name': 'Relief Fund'});
+    expect(tester.takeException(), isNull);
   });
 }

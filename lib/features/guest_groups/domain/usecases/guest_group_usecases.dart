@@ -42,6 +42,16 @@ class DeleteGuestGroupUseCase implements UseCase<Unit, int> {
   Future<Either<Failure, Unit>> call(int id) => repository.delete(id);
 }
 
+/// A spreadsheet's people join a group.
+class ImportGuestGroupFileUseCase {
+  ImportGuestGroupFileUseCase(this.repository);
+
+  final GuestGroupsRepository repository;
+
+  Future<Either<Failure, GuestGroup>> call(int groupId, String path, String fileName) =>
+      repository.importFile(groupId, path, fileName);
+}
+
 /// One change to an open group: a new name, people added, someone removed.
 class ChangeGuestGroupUseCase implements UseCase<GuestGroup, GuestGroupChange> {
   ChangeGuestGroupUseCase(this.repository);
@@ -52,6 +62,9 @@ class ChangeGuestGroupUseCase implements UseCase<GuestGroup, GuestGroupChange> {
   Future<Either<Failure, GuestGroup>> call(GuestGroupChange change) {
     if (change.name != null) return repository.rename(change.groupId, change.name!.trim());
     if (change.removeGuestId != null) return repository.removeGuest(change.groupId, change.removeGuestId!);
+    if (change.updateGuestId != null) {
+      return repository.updateGuest(change.groupId, change.updateGuestId!, relationId: change.relationId, note: change.note);
+    }
     return repository.addGuests(change.groupId, change.addGuests);
   }
 }
@@ -59,21 +72,39 @@ class ChangeGuestGroupUseCase implements UseCase<GuestGroup, GuestGroupChange> {
 class GuestGroupChange extends Equatable {
   const GuestGroupChange.rename(this.groupId, String this.name)
       : addGuests = const [],
-        removeGuestId = null;
+        removeGuestId = null,
+        updateGuestId = null,
+        relationId = null,
+        note = null;
 
   const GuestGroupChange.add(this.groupId, this.addGuests)
       : name = null,
-        removeGuestId = null;
+        removeGuestId = null,
+        updateGuestId = null,
+        relationId = null,
+        note = null;
 
   const GuestGroupChange.remove(this.groupId, int this.removeGuestId)
       : name = null,
-        addGuests = const [];
+        addGuests = const [],
+        updateGuestId = null,
+        relationId = null,
+        note = null;
+
+  /// How the client knows [updateGuestId] here; null clears a value.
+  const GuestGroupChange.details(this.groupId, int this.updateGuestId, {this.relationId, this.note})
+      : name = null,
+        addGuests = const [],
+        removeGuestId = null;
 
   final int groupId;
   final String? name;
   final List<GroupGuest> addGuests;
   final int? removeGuestId;
+  final int? updateGuestId;
+  final int? relationId;
+  final String? note;
 
   @override
-  List<Object?> get props => [groupId, name, addGuests, removeGuestId];
+  List<Object?> get props => [groupId, name, addGuests, removeGuestId, updateGuestId, relationId, note];
 }

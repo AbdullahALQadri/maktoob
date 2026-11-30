@@ -44,7 +44,7 @@ class _PillTabsState extends State<PillTabs> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.gray100,
+        color: context.inputFill,
         borderRadius: BorderRadius.circular(14),
       ),
       padding: widget.padding,
@@ -77,7 +77,7 @@ class _PillTabsState extends State<PillTabs> {
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color:
-                        isActive ? AppColors.primaryColor : AppColors.gray500,
+                        isActive ? AppColors.primaryColor : context.iconSecondary,
                   ),
                 ),
               ),

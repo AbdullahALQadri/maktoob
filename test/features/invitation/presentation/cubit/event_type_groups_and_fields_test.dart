@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maktoob/features/invitation/presentation/cubit/invitation_cubit.dart';
 import 'package:maktoob/features/invitation/presentation/cubit/invitation_state.dart';
+import 'package:maktoob/features/invitation/data/models/event_type_fields_json.dart';
+import 'package:maktoob/features/invitation/data/models/event_type_json.dart';
 
 void main() {
-  group('EventTypeModel / EventTypeGroupModel', () {
+  group('EventType / EventTypeGroup', () {
     test('parses group_id and is_custom from the event-types payload', () {
-      final t = EventTypeModel.fromJson({
+      final t = EventTypeJson.fromJson({
         'id': 3,
         'slug': 'wedding',
         'name_ar': 'زفاف',
@@ -17,7 +19,7 @@ void main() {
       expect(t.isClientCustom, isFalse);
       expect(t.nameAr, 'زفاف');
 
-      final custom = EventTypeModel.fromJson({
+      final custom = EventTypeJson.fromJson({
         'id': 99,
         'name_ar': 'حفلة الحي',
         'group_id': null,
@@ -29,7 +31,7 @@ void main() {
     });
 
     test('parses a group', () {
-      final g = EventTypeGroupModel.fromJson({
+      final g = EventTypeGroupJson.fromJson({
         'id': 6,
         'slug': 'other',
         'name_ar': 'أخرى',
@@ -45,7 +47,7 @@ void main() {
 
   group('EventTypeFormField', () {
     test('parses backend field shape with option maps', () {
-      final f = EventTypeFormField.fromJson({
+      final f = EventTypeFormFieldJson.fromJson({
         'field_key': 'hall_type',
         'label_ar': 'نوع القاعة',
         'label_en': 'Hall type',
@@ -72,7 +74,7 @@ void main() {
     });
 
     test('listFromJson drops keyless fields and sorts by sort_order', () {
-      final list = EventTypeFormField.listFromJson([
+      final list = EventTypeFormFieldJson.listFromJson([
         {'field_key': 'b', 'label_ar': 'ب', 'sort_order': 2},
         {'label_ar': 'no key'},
         {'field_key': 'a', 'label_ar': 'أ', 'sort_order': 1},
@@ -80,7 +82,7 @@ void main() {
       expect(list.map((f) => f.key), ['a', 'b']);
       expect(list.first.type, 'text');
       expect(list.first.isRequired, isFalse);
-      expect(EventTypeFormField.listFromJson(null), isEmpty);
+      expect(EventTypeFormFieldJson.listFromJson(null), isEmpty);
     });
   });
 

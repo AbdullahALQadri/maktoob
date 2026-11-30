@@ -7,6 +7,8 @@ import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/core.dart';
 import '../../domain/entities/guest_entity.dart';
 
+part 'timeline_row.dart';
+
 /// Bottom sheet the host opens by tapping a guest: the guest's QR (same URL
 /// the public page /i/{short_url} encodes and the door scanner accepts), a
 /// share/copy link, and the invitation timeline.
@@ -101,14 +103,14 @@ class GuestInvitationSheet extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsetsDirectional.all(AppSpacing.smd),
                   decoration: BoxDecoration(
-                    color: AppColors.white,
+                    color: context.cardBg,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                     border: Border.all(color: context.borderColor),
                   ),
                   child: QrImageView(
                     data: url,
                     size: 200,
-                    backgroundColor: AppColors.white,
+                    backgroundColor: context.cardBg,
                   ),
                 ),
               ),
@@ -223,37 +225,5 @@ extension on GuestInvitationSheet {
     if (confirmed != true || !context.mounted) return;
     final ok = await onRemove!();
     if (ok && context.mounted) Navigator.pop(context);
-  }
-}
-
-class _TimelineRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool done;
-
-  const _TimelineRow(
-      {required this.label, required this.value, required this.done});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.symmetric(vertical: AppSpacing.xs),
-      child: Row(
-        children: [
-          Icon(done ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-              size: 18,
-              color: done ? AppColors.primary : context.iconSecondary),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-              child: Text(label,
-                  style: AppTextStyles.bodyMedium
-                      .copyWith(color: context.textPrimary))),
-          Text(value,
-              textDirection: TextDirection.ltr,
-              style: AppTextStyles.bodySmall
-                  .copyWith(color: context.textSecondary)),
-        ],
-      ),
-    );
   }
 }

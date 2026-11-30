@@ -34,14 +34,14 @@ class TypeFieldPicker extends StatelessWidget {
       child: Container(
         padding: const EdgeInsetsDirectional.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
-          color: AppColors.surfaceBg,
+          color: context.scaffoldBg,
           borderRadius: AppSpacing.borderRadiusLg,
-          border: Border.all(color: AppColors.gray200),
+          border: Border.all(color: context.borderColor),
         ),
         child: Row(
           children: [
             Icon(_isDate ? Icons.calendar_today_rounded : Icons.schedule_rounded,
-                size: 18, color: filled ? AppColors.primaryColor : AppColors.gray500),
+                size: 18, color: filled ? AppColors.primaryColor : context.iconSecondary),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
@@ -49,7 +49,7 @@ class TypeFieldPicker extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: filled ? FontWeight.w600 : FontWeight.w500,
-                  color: filled ? context.textPrimary : AppColors.gray400,
+                  color: filled ? context.textPrimary : context.hintColor,
                 ),
               ),
             ),

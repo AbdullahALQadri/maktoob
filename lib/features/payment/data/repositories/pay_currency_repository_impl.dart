@@ -12,6 +12,6 @@ class PayCurrencyRepositoryImpl implements PayCurrencyRepository {
   final PayCurrencyRemoteDataSource remoteDataSource;
 
   @override
-  Future<Either<Failure, PayCurrencies>> currenciesFor(String eventId) =>
-      guardCall(() => remoteDataSource.currenciesFor(eventId));
+  Future<Either<Failure, PayCurrencies>> currenciesFor(String eventId, {String? endpoint}) =>
+      guardCall(() => remoteDataSource.currenciesFor(eventId, endpoint: endpoint));
 }

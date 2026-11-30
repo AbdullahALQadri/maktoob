@@ -1,16 +1,16 @@
 import '../../../../core/error/failures.dart';
-import '../../data/models/event_type_fields_models.dart';
-import '../../data/models/event_type_model.dart';
-import '../../data/models/invitation_draft_model.dart';
-import '../../data/models/invoice_model.dart';
-import '../../data/models/package_model.dart';
+import '../../domain/entities/event_type_fields.dart';
+import '../../domain/entities/event_type.dart';
+import '../../domain/entities/guest_info.dart';
+import '../../domain/entities/invoice.dart';
+import '../../domain/entities/wizard_package.dart';
 
 /// The occasions a host can pick from, and the groups they sit in.
 class WizardCatalogue {
   const WizardCatalogue({this.types = const [], this.groups = const []});
 
-  final List<EventTypeModel> types;
-  final List<EventTypeGroupModel> groups;
+  final List<EventType> types;
+  final List<EventTypeGroup> groups;
 }
 
 /// A draft as the server holds it, read when the host comes back to it.
@@ -34,6 +34,9 @@ class WizardDraft {
     this.designUrl,
     this.deliveryMethod = 'whatsapp',
     this.requireResponse = true,
+    this.packageId,
+    this.customPackage = false,
+    this.customInvitations,
   });
 
   final int id;
@@ -44,7 +47,7 @@ class WizardDraft {
   final int? typeId;
 
   /// The occasion as saved with the event, when it is not in the catalogue.
-  final EventTypeModel? type;
+  final EventType? type;
   final Map<String, dynamic> formValues;
   final double? latitude;
   final double? longitude;
@@ -52,10 +55,17 @@ class WizardDraft {
   final int? companions;
   final DateTime? replyDeadline;
   final String? message;
-  final List<GuestInfoModel> guests;
+  final List<GuestInfo> guests;
   final String? designUrl;
   final String deliveryMethod;
   final bool requireResponse;
+
+  /// The package already chosen: a standard one, or a custom number.
+  final int? packageId;
+  final bool customPackage;
+  final int? customInvitations;
+
+  bool get hasPackage => packageId != null || customPackage;
 }
 
 /// Step 1, as it is sent.
@@ -112,17 +122,27 @@ class WizardInvitationConfig {
 }
 
 class WizardPackages {
-  const WizardPackages({this.packages = const [], this.freeTrialAvailable = true, this.suggestedPackageId});
+  const WizardPackages({
+    this.packages = const [],
+    this.freeTrialAvailable = true,
+    this.suggestedPackageId,
+    this.selectedPackageId,
+    this.customSelected = false,
+  });
 
-  final List<PackageModel> packages;
+  final List<WizardPackage> packages;
   final bool freeTrialAvailable;
   final int? suggestedPackageId;
+
+  /// What the draft already has (null before a draft, or when nothing is chosen).
+  final int? selectedPackageId;
+  final bool customSelected;
 }
 
 class WizardInvoice {
   const WizardInvoice({required this.summary, this.whatsappNumber});
 
-  final InvoiceSummaryModel summary;
+  final InvoiceSummary summary;
 
   /// Where the invoice may be shared; null when Maktoob set no number.
   final String? whatsappNumber;

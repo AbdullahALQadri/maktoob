@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../../core/core.dart';
-import '../../data/models/extra_service_model.dart';
+import '../../domain/entities/extra_service.dart';
 
 class ServiceLevelTile extends StatelessWidget {
-  final ExtraServiceOptionModel option;
+  final ExtraServiceOption option;
   final bool isEnglish;
   final VoidCallback onTap;
 

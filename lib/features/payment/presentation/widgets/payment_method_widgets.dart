@@ -93,7 +93,7 @@ class PaymentMethodSelector extends StatelessWidget {
       children: [
         Text(
           l.translate('payment_method_title'),
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.gray900),
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: context.textPrimary),
         ),
         AppSpacing.verticalSpace12,
         for (final choice in choices) ...[
@@ -141,17 +141,17 @@ class _MethodTile extends StatelessWidget {
           padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.smd),
           decoration: BoxDecoration(
             borderRadius: AppSpacing.borderRadiusMd,
-            border: Border.all(color: selected ? AppColors.primaryColor : AppColors.gray200),
+            border: Border.all(color: selected ? AppColors.primaryColor : context.borderColor),
           ),
           child: Row(
             children: [
               Icon(
                 selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                color: selected ? AppColors.primaryColor : AppColors.gray400,
+                color: selected ? AppColors.primaryColor : context.hintColor,
                 size: 22,
               ),
               const SizedBox(width: AppSpacing.smd),
-              Icon(_icon, color: AppColors.gray600, size: 22),
+              Icon(_icon, color: context.textSecondary, size: 22),
               const SizedBox(width: AppSpacing.smd),
               Expanded(
                 child: Column(
@@ -159,12 +159,12 @@ class _MethodTile extends StatelessWidget {
                   children: [
                     Text(
                       choice.label(l),
-                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.gray900),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.textPrimary),
                     ),
                     if (choice.method == PaymentMethod.cash)
                       Text(
                         l.translate('payment_method_cash_hint'),
-                        style: const TextStyle(fontSize: 13, color: AppColors.gray600),
+                        style: TextStyle(fontSize: 13, color: context.textSecondary),
                       ),
                   ],
                 ),

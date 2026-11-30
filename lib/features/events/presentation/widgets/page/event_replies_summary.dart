@@ -40,7 +40,7 @@ class EventRepliesSummary extends StatelessWidget {
                   : Row(
                       children: [
                         if (event.attending > 0) part(event.attending, AppColors.green600),
-                        if (event.declined > 0) part(event.declined, AppColors.gray400),
+                        if (event.declined > 0) part(event.declined, context.hintColor),
                         if (total - event.responses > 0) part(total - event.responses, context.chipBg),
                       ],
                     ),

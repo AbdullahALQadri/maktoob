@@ -8,6 +8,8 @@ import '../../domain/repositories/auth_repository.dart';
 import '../datasources/auth_remote_data_source.dart';
 import '../models/auth_response_model.dart';
 
+part 'auth_repository_account.dart';
+
 class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
   final SharedPrefController sharedPrefController;
@@ -134,113 +136,29 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, UserEntity>> verifyOtp({
     required String login,
     required String otp,
-  }) async {
-    try {
-      final response = await remoteDataSource.clientVerifyOtp(login, otp);
-
-      if (response.success) {
-        // Save token if provided (some APIs return token, others don't)
-        if (response.token != null) {
-          await sharedPrefController.save(token: response.token!);
-        }
-        final user = _parseUserFromResponse(response);
-        return Right(user);
-      } else {
-        return Left(AuthenticationFailure(message: response.message));
-      }
-    } on UnauthorizedException catch (e) {
-      return Left(AuthenticationFailure(message: e.message ?? 'Invalid OTP'));
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error'));
-    } on NoInternetConnectionException {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
+  }) => _verifyOtpImpl(login: login, otp: otp);
 
   @override
-  Future<Either<Failure, void>> forgotPassword({required String login}) async {
-    try {
-      final response = await remoteDataSource.clientForgotPassword(login);
-      if (response.success) {
-        return const Right(null);
-      } else {
-        return Left(ServerFailure(message: response.message));
-      }
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error'));
-    } on NoInternetConnectionException {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
+  Future<Either<Failure, void>> forgotPassword({required String login}) => _forgotPasswordImpl(login: login);
 
   @override
   Future<Either<Failure, void>> resendOtp({
     required String login,
     String? purpose,
-  }) async {
-    try {
-      final response =
-          await remoteDataSource.clientResendOtp(login, purpose: purpose);
-      if (response.success) {
-        return const Right(null);
-      } else {
-        return Left(ServerFailure(message: response.message));
-      }
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error'));
-    } on NoInternetConnectionException {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
+  }) => _resendOtpImpl(login: login, purpose: purpose);
 
   @override
   Future<Either<Failure, void>> resetPassword({
     required String login,
     required String code,
     required String newPassword,
-  }) async {
-    try {
-      final response =
-          await remoteDataSource.clientResetPassword(login, code, newPassword);
-      if (response.success) {
-        return const Right(null);
-      } else {
-        return Left(ServerFailure(message: response.message));
-      }
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error'));
-    } on NoInternetConnectionException {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
+  }) => _resetPasswordImpl(login: login, code: code, newPassword: newPassword);
 
   @override
   Future<Either<Failure, void>> changePassword({
     required String currentPassword,
     required String newPassword,
-  }) async {
-    try {
-      await remoteDataSource.clientChangePassword(currentPassword, newPassword);
-      return const Right(null);
-    } on UnauthorizedException catch (e) {
-      return Left(
-          AuthenticationFailure(message: e.message ?? 'Invalid password'));
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error'));
-    } on NoInternetConnectionException {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
+  }) => _changePasswordImpl(currentPassword: currentPassword, newPassword: newPassword);
 
   @override
   Future<Either<Failure, void>> acceptLegal() async {
@@ -262,30 +180,7 @@ class AuthRepositoryImpl implements AuthRepository {
     String? email,
     String? phone,
     String? companyName,
-  }) async {
-    try {
-      final response = await remoteDataSource.updateClientProfile(
-        name: name,
-        email: email,
-        phone: phone,
-        companyName: companyName,
-      );
-      if (response.success) {
-        final user = _parseUserFromResponse(response);
-        return Right(user);
-      } else {
-        return Left(ServerFailure(message: response.message));
-      }
-    } on ValidationException catch (e) {
-      return Left(ValidationFailure(message: e.message ?? 'Validation error'));
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error'));
-    } on NoInternetConnectionException {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
+  }) => _updateProfileImpl(name: name, email: email, phone: phone, companyName: companyName);
 
   @override
   Future<Either<Failure, UserEntity>> uploadAvatar(String filePath) =>
@@ -294,22 +189,6 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<Either<Failure, UserEntity>> removeAvatar() =>
       _avatarCall(remoteDataSource.deleteClientAvatar);
-
-  Future<Either<Failure, UserEntity>> _avatarCall(
-      Future<AuthResponseModel> Function() call) async {
-    try {
-      final response = await call();
-      return Right(_parseUserFromResponse(response));
-    } on ValidationException catch (e) {
-      return Left(ValidationFailure(message: e.message ?? 'Validation error'));
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error'));
-    } on NoInternetConnectionException {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
 
   @override
   Future<Either<Failure, void>> updateFcmToken(String fcmToken) async {
@@ -326,19 +205,7 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, void>> deleteAccount() async {
-    try {
-      await remoteDataSource.deleteAccount();
-      await sharedPrefController.clear();
-      return const Right(null);
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message ?? 'Server error'));
-    } on NoInternetConnectionException {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
+  Future<Either<Failure, void>> deleteAccount() => _deleteAccountImpl();
 
   @override
   Future<bool> isLoggedIn() async {

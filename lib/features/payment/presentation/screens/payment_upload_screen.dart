@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/core.dart';
+import '../../domain/entities/payment_funder.dart';
 import '../cubit/pay_currency_cubit.dart';
 import '../cubit/pay_currency_state.dart';
 import '../cubit/payment_cubit.dart';
 import '../cubit/payment_state.dart';
 import '../widgets/pay_currency_picker.dart';
 import '../widgets/payment_content.dart';
+import '../widgets/payment_funder_fields.dart';
 import '../widgets/widgets.dart';
 
 /// Manual payment for Gaza (no card gateways): cash in person, bank transfer
@@ -46,14 +48,15 @@ class _PaymentUploadScreenState extends State<PaymentUploadScreen>
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
   PaymentChoice? _choice;
+  PaymentFunder? _funder;
 
   @override
   void initState() {
     super.initState();
     _setupAnimations();
     context.read<PaymentCubit>().loadBankDetails();
-    // Extras bought after payment (their own endpoint) are paid in shekels.
-    if (widget.endpoint == null) context.read<PayCurrencyCubit>().load(widget.eventId ?? '');
+    // The event, more invitations or extra services: each has its own quote.
+    context.read<PayCurrencyCubit>().load(widget.eventId ?? '', endpoint: widget.endpoint);
   }
 
   /// Another currency may have an account of its own: show that one.
@@ -95,6 +98,7 @@ class _PaymentUploadScreenState extends State<PaymentUploadScreen>
           walletProvider: choice.wallet?.providerName,
           endpoint: widget.endpoint,
           currency: context.read<PayCurrencyCubit>().state.currencyToSend,
+          funder: _funder,
         );
   }
 
@@ -147,6 +151,7 @@ class _PaymentUploadScreenState extends State<PaymentUploadScreen>
                                 onChoice: (c) => setState(() => _choice = c),
                                 onSubmit: () => _handleSubmit(state),
                                 onSkip: widget.onComplete,
+                                extra: PaymentFunderFields(enabled: !busy, onChanged: (f) => _funder = f),
                               ),
                             ],
                           );

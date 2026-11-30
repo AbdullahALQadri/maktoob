@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maktoob/features/invitation/domain/utils/event_setup_rules.dart';
 import 'package:maktoob/features/invitation/presentation/cubit/invitation_state.dart';
+import 'package:maktoob/features/invitation/data/models/event_type_json.dart';
 
 void main() {
   group('suggestTitle mirrors Event::suggestedTitle', () {
@@ -38,9 +39,9 @@ void main() {
     const start = TimeOfDay(hour: 18, minute: 0);
 
     test('parsed from the event-types payload', () {
-      final biz = EventTypeModel.fromJson(
+      final biz = EventTypeJson.fromJson(
           {'id': 1, 'slug': 'workshop', 'name_ar': 'ورشة', 'has_end_time': true});
-      final wed = EventTypeModel.fromJson(
+      final wed = EventTypeJson.fromJson(
           {'id': 2, 'slug': 'wedding', 'name_ar': 'زفاف'});
       expect(biz.hasEndTime, isTrue);
       expect(biz.slug, 'workshop');
@@ -79,7 +80,7 @@ void main() {
       expect(EventSetupRules.isLaterDay(date, DateTime(2026, 12, 31)), isTrue);
       expect(EventSetupRules.isLaterDay(date, DateTime(2027, 1, 1)), isFalse);
       // Several days: the end time may be earlier in the day than the start.
-      const biz = EventTypeModel(id: 1, name: 'w', nameAr: 'w', slug: 'workshop', hasEndTime: true);
+      const biz = EventType(id: 1, name: 'w', nameAr: 'w', slug: 'workshop', hasEndTime: true);
       final s = InvitationState(
           selectedEventType: biz,
           eventDate: date,
@@ -102,7 +103,7 @@ void main() {
     });
 
     test('next is not blocked by an empty title, but by a bad end time', () {
-      const biz = EventTypeModel(
+      const biz = EventType(
           id: 1, name: 'w', nameAr: 'w', slug: 'workshop', hasEndTime: true);
       final s = InvitationState(
           selectedEventType: biz, eventDate: date, eventTime: start);

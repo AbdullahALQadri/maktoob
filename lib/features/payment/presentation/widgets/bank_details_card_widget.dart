@@ -33,9 +33,9 @@ class BankDetailsCardWidget extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsetsDirectional.all(20),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.gray200),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,7 +47,7 @@ class BankDetailsCardWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   l.translate('bank_details_title'),
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.gray900),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: context.textPrimary),
                 ),
               ),
             ],
@@ -102,7 +102,7 @@ class BankDetailsCardWidget extends StatelessWidget {
         _SectionTitle(l.translate('bank_details_instructions')),
         Text(
           d.instructions(arabic: arabic)!,
-          style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.gray700),
+          style: TextStyle(fontSize: 14, height: 1.5, color: context.textTertiary),
         ),
         const SizedBox(height: 8),
       ],
@@ -121,18 +121,18 @@ class BankDetailsCardWidget extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(label, style: const TextStyle(fontSize: 14, color: AppColors.gray500)),
+            child: Text(label, style: TextStyle(fontSize: 14, color: context.iconSecondary)),
           ),
           Expanded(
             child: SelectableText(
               value,
               textDirection: TextDirection.ltr,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.gray900),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.textPrimary),
             ),
           ),
           IconButton(
             tooltip: l.translate('bank_details_copy'),
-            icon: const Icon(Icons.copy, size: 18, color: AppColors.gray500),
+            icon: Icon(Icons.copy, size: 18, color: context.iconSecondary),
             onPressed: () {
               Clipboard.setData(ClipboardData(text: value));
               ScaffoldMessenger.of(context).showSnackBar(
@@ -153,7 +153,7 @@ class BankDetailsCardWidget extends StatelessWidget {
       return Text(
         l.translate('bank_details_support_unavailable'),
         key: const Key('bank_details_support_unavailable'),
-        style: const TextStyle(fontSize: 13, color: AppColors.gray500),
+        style: TextStyle(fontSize: 13, color: context.iconSecondary),
       );
     }
 
@@ -178,7 +178,7 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsetsDirectional.only(top: 4, bottom: 10),
-      child: Text(text, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.gray800)),
+      child: Text(text, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: context.textPrimary)),
     );
   }
 }
@@ -203,7 +203,7 @@ class _Notice extends StatelessWidget {
         children: [
           const Icon(Icons.info_outline, color: AppColors.amber700, size: 20),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.gray800))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 14, height: 1.5, color: context.textPrimary))),
         ],
       ),
     );

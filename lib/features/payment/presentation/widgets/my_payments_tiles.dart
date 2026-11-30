@@ -152,7 +152,7 @@ class PaymentReceiptTile extends StatelessWidget {
             children: [
               Text(_money(receipt.amount), style: AppTextStyles.labelLarge.copyWith(color: context.brandInk)),
               if (receipt.isRefunded)
-                _Pill(text: context.tr('my_payments_refunded'), color: AppColors.gray600)
+                _Pill(text: context.tr('my_payments_refunded'), color: context.textSecondary)
               else
                 TextButton.icon(
                   onPressed: onOpen,

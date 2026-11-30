@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maktoob/core/api/api_consumer.dart';
 import 'package:maktoob/core/api/event_wizard_api_service.dart';
 import 'package:maktoob/features/invitation/data/repositories/event_wizard_repository_impl.dart';
-import 'package:maktoob/features/invitation/data/models/invoice_model.dart';
+import 'package:maktoob/features/invitation/domain/entities/invoice.dart';
 import 'package:maktoob/features/invitation/presentation/cubit/invitation_cubit.dart';
 import 'package:maktoob/features/invitation/presentation/cubit/invitation_state.dart';
 import 'package:maktoob/features/invitation/presentation/widgets/checkout/checkout_flow.dart';
@@ -50,10 +50,6 @@ class _FakeApi implements ApiConsumer {
   Future<dynamic> delete(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters}) async => _answer(path);
   @override
   Future<dynamic> postWithImage(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => _answer(path);
-  @override
-  Future<dynamic> postCreateService(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => _answer(path);
-  @override
-  Future<dynamic> postRegister(String path, {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters, dynamic params}) async => _answer(path);
 }
 
 Future<InvitationCubit> _ready(_FakeApi api) async {
@@ -103,13 +99,13 @@ void main() {
   });
 
   test('payment amount uses the backend invoice total, no local tax', () {
-    const basic = PackageModel(id: 2, name: 'Basic', nameAr: 'أساسية', price: 50);
+    const basic = WizardPackage(id: 2, name: 'Basic', nameAr: 'أساسية', price: 50);
     const withoutInvoice = InvitationState(selectedPackage: basic);
     expect(wizardInvoiceTotal(withoutInvoice), 50);
 
     const withInvoice = InvitationState(
       selectedPackage: basic,
-      invoiceSummary: InvoiceSummaryModel(
+      invoiceSummary: InvoiceSummary(
         basePrice: 50, servicesTotal: 0, totalPrice: 57.5, taxRate: 15, taxAmount: 7.5, lineItems: [],
       ),
     );

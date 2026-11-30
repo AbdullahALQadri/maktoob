@@ -3,8 +3,12 @@ import 'dart:io';
 import 'api_consumer.dart';
 import 'end_points.dart';
 
+part 'event_wizard_design_api.dart';
+part 'event_wizard_billing_api.dart';
+
 /// Service for Event Wizard API calls
-class EventWizardApiService {
+class EventWizardApiService with _DesignApi, _BillingApi {
+  @override
   final ApiConsumer _apiConsumer;
 
   EventWizardApiService({required this._apiConsumer});
@@ -106,109 +110,6 @@ class EventWizardApiService {
   }
 
   // ============================================================
-  // PAGE 3: Invitation Preview
-  // ============================================================
-
-  /// Poll AI generation status
-  Future<Map<String, dynamic>> getGenerationStatus(
-    int eventId,
-    int imageId,
-  ) async {
-    final response = await _apiConsumer.get(
-      Endpoints.wizardGenerationStatus(eventId, imageId),
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  // ============================================================
-  // AI DESIGN STUDIO — Two-step generation
-  // ============================================================
-
-  /// Gallery: get completed AI images filtered by event type
-  Future<Map<String, dynamic>> getAiGalleryImages({int? eventTypeId}) async {
-    final response = await _apiConsumer.get(
-      Endpoints.wizardAiImages,
-      queryParameters: eventTypeId != null ? {'event_type_id': eventTypeId} : null,
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Get dynamic AI form fields for an event type
-  Future<Map<String, dynamic>> getAiFormFields(int eventTypeId) async {
-    final response = await _apiConsumer.get(
-      Endpoints.wizardAiFormFields(eventTypeId),
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Step 1: Generate Arabic prompt text (no image yet)
-  /// Returns { image_id, status: "processing" } — poll generation-status next
-  Future<Map<String, dynamic>> generatePrompt(
-    int eventId, {
-    String? basePrompt,    // Tab 1: from selected gallery image (internal)
-    String? freeformPrompt, // Tab 2: user typed prompt
-    required int eventTypeId,
-    required Map<String, String> formValues,
-    String? customPrompt,
-    List<String>? moodTags,
-  }) async {
-    final response = await _apiConsumer.post(
-      Endpoints.wizardGeneratePrompt(eventId),
-      body: {
-        if (basePrompt != null && basePrompt.isNotEmpty) 'base_prompt': basePrompt,
-        if (freeformPrompt != null && freeformPrompt.isNotEmpty) 'prompt': freeformPrompt,
-        'event_type_id': eventTypeId,
-        if (formValues.isNotEmpty) 'form_values': formValues,
-        if (customPrompt != null && customPrompt.isNotEmpty) 'custom_prompt': customPrompt,
-        if (moodTags != null && moodTags.isNotEmpty) 'mood_tags': moodTags,
-      },
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Step 2: Confirm reviewed prompt and generate the actual image
-  /// Returns { image_id, status: "processing" } — poll generation-status next
-  Future<Map<String, dynamic>> confirmGenerate(
-    int eventId, {
-    required int imageId,
-    required String promptText,
-  }) async {
-    final response = await _apiConsumer.post(
-      Endpoints.wizardConfirmGenerate(eventId),
-      body: {
-        'image_id': imageId,
-        'prompt_text': promptText,
-      },
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Upload a custom (non-AI) image to use as the event design.
-  /// Returns { image_id, status: "completed", image_url, source: "upload" }.
-  Future<Map<String, dynamic>> uploadCustomDesign(
-    int eventId,
-    File image,
-  ) async {
-    final response = await _apiConsumer.postWithImage(
-      Endpoints.wizardUploadDesign(eventId),
-      params: _FileParams(image),
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Save the generated AI image as the event cover
-  Future<Map<String, dynamic>> saveAiImageToEvent(
-    int eventId, {
-    required int imageId,
-  }) async {
-    final response = await _apiConsumer.put(
-      Endpoints.wizardSaveAiImage(eventId),
-      body: {'ai_generated_image_id': imageId},
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  // ============================================================
   // PAGE 4: Guest Management
   // ============================================================
 
@@ -301,91 +202,6 @@ class EventWizardApiService {
     return response as Map<String, dynamic>;
   }
 
-  // ============================================================
-  // PAGE 6: Packages
-  // ============================================================
-
-  /// Get packages
-  Future<Map<String, dynamic>> getPackages(int eventId) async {
-    final response = await _apiConsumer.get(
-      Endpoints.wizardPackages(eventId),
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Select package
-  Future<Map<String, dynamic>> selectPackage(
-    int eventId, {
-    int? packageId,
-    bool isCustomPackage = false,
-    int? customGuestCount,
-    List<int>? customServiceIds,
-    List<String>? customChannels,
-    List<String>? customFeatures,
-  }) async {
-    final response = await _apiConsumer.post(
-      Endpoints.wizardSelectPackage(eventId),
-      body: {
-        'package_id': ?packageId,
-        'is_custom_package': isCustomPackage,
-        'custom_guest_count': ?customGuestCount,
-        'custom_service_ids': ?customServiceIds,
-        'custom_channels': ?customChannels,
-        'custom_features': ?customFeatures,
-      },
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Server price of a custom package for [guestCount] invitations. The
-  /// same calculation backs the custom package chosen at selectPackage.
-  Future<Map<String, dynamic>> calculateCustomPackage(int guestCount) async {
-    final response = await _apiConsumer.post(
-      Endpoints.customPackageCalculate,
-      body: {'guest_count': guestCount},
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  // ============================================================
-  // PAGE 7: Invoice & Save
-  // ============================================================
-
-  /// Get invoice summary
-  Future<Map<String, dynamic>> getInvoiceSummary(int eventId) async {
-    final response = await _apiConsumer.get(
-      Endpoints.wizardInvoice(eventId),
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Save event (final submission or draft)
-  Future<Map<String, dynamic>> saveEvent(
-    int eventId, {
-    bool isDraft = false,
-  }) async {
-    final response = await _apiConsumer.post(
-      Endpoints.wizardSave(eventId),
-      body: {'action': isDraft ? 'draft' : 'save'},
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Get wizard state
-  Future<Map<String, dynamic>> getWizardState(int eventId) async {
-    final response = await _apiConsumer.get(
-      Endpoints.wizardState(eventId),
-    );
-    return response as Map<String, dynamic>;
-  }
-
-  /// Activate event (after payment - converts draft guests to invitations)
-  Future<Map<String, dynamic>> activateEvent(int eventId) async {
-    final response = await _apiConsumer.post(
-      Endpoints.wizardActivate(eventId),
-    );
-    return response as Map<String, dynamic>;
-  }
 }
 
 /// Helper class for file uploads

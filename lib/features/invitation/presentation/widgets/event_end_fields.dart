@@ -59,7 +59,7 @@ class EventEndFields extends StatelessWidget {
           const SizedBox(height: AppSpacing.xs),
           Text(
             l?.translate('wizard_multi_day_note') ?? '',
-            style: const TextStyle(fontSize: 12, color: AppColors.gray500),
+            style: TextStyle(fontSize: 12, color: context.iconSecondary),
           ),
           const SizedBox(height: AppSpacing.smd),
         ],
@@ -118,7 +118,7 @@ class _PickerBox extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 12, color: AppColors.gray500)),
+        Text(label, style: TextStyle(fontSize: 12, color: context.iconSecondary)),
         const SizedBox(height: AppSpacing.xs),
         InkWell(
           borderRadius: AppSpacing.borderRadiusLg,
@@ -126,18 +126,18 @@ class _PickerBox extends StatelessWidget {
           child: Container(
             padding: const EdgeInsetsDirectional.all(AppSpacing.md),
             decoration: BoxDecoration(
-              color: AppColors.surfaceBg,
+              color: context.scaffoldBg,
               borderRadius: AppSpacing.borderRadiusLg,
-              border: Border.all(color: invalid ? AppColors.red500 : AppColors.gray200),
+              border: Border.all(color: invalid ? AppColors.red500 : context.borderColor),
             ),
             child: Row(
               children: [
-                Icon(icon, color: AppColors.gray500, size: 20),
+                Icon(icon, color: context.iconSecondary, size: 20),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     text ?? hint,
-                    style: TextStyle(fontSize: 14, color: text != null ? context.textPrimary : AppColors.gray400),
+                    style: TextStyle(fontSize: 14, color: text != null ? context.textPrimary : context.hintColor),
                   ),
                 ),
               ],

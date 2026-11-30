@@ -25,9 +25,9 @@ class FinalPreviewCard extends StatelessWidget {
               CachedNetworkImage(
                 imageUrl: imageUrl,
                 fit: BoxFit.cover,
-                placeholder: (_, _) => Container(color: AppColors.gray100),
+                placeholder: (_, _) => Container(color: context.inputFill),
                 errorWidget: (_, _, _) =>
-                    Container(color: AppColors.gray100),
+                    Container(color: context.inputFill),
               )
             else
               Container(

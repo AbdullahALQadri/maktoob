@@ -94,21 +94,3 @@ class StaffReview extends Equatable {
   @override
   List<Object?> get props => [id, approve, note];
 }
-
-class GetStaffClientsUseCase implements UseCase<List<StaffClientRow>, String> {
-  GetStaffClientsUseCase(this.repository);
-
-  final StaffRepository repository;
-
-  @override
-  StaffResult<List<StaffClientRow>> call(String search) => repository.clients(search: search.trim());
-}
-
-class GetStaffEventsUseCase implements UseCase<List<StaffEventRow>, String> {
-  GetStaffEventsUseCase(this.repository);
-
-  final StaffRepository repository;
-
-  @override
-  StaffResult<List<StaffEventRow>> call(String search) => repository.events(search: search.trim());
-}

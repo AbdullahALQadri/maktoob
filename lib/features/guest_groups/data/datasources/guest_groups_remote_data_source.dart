@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../../../core/api/api_consumer.dart';
 import '../../../../core/api/end_points.dart';
 import '../../domain/entities/guest_group.dart';
@@ -10,6 +12,10 @@ abstract class GuestGroupsRemoteDataSource {
   Future<GuestGroup> rename(int id, String name);
   Future<GuestGroup> addGuests(int id, List<GroupGuest> guests);
   Future<GuestGroup> removeGuest(int id, int guestId);
+  Future<GuestGroup> updateGuest(int id, int guestId, {int? relationId, String? note});
+
+  /// A spreadsheet's people join the group (Name, Phone, Email, Gender).
+  Future<GuestGroup> importFile(int id, String path, String fileName);
   Future<void> delete(int id);
 }
 
@@ -44,6 +50,21 @@ class GuestGroupsRemoteDataSourceImpl implements GuestGroupsRemoteDataSource {
   @override
   Future<GuestGroup> removeGuest(int id, int guestId) async =>
       GuestGroupModel.fromResponse(await apiConsumer.delete(Endpoints.guestGroupGuest(id, guestId)));
+
+  @override
+  Future<GuestGroup> updateGuest(int id, int guestId, {int? relationId, String? note}) async =>
+      GuestGroupModel.fromResponse(await apiConsumer.put(
+        Endpoints.guestGroupGuest(id, guestId),
+        body: GuestGroupModel.detailsToJson(relationId, note),
+      ));
+
+  @override
+  Future<GuestGroup> importFile(int id, String path, String fileName) async => GuestGroupModel.fromResponse(
+        await apiConsumer.post(
+          Endpoints.guestGroupImport(id),
+          body: {'file': await MultipartFile.fromFile(path, filename: fileName)},
+        ),
+      );
 
   @override
   Future<void> delete(int id) async => apiConsumer.delete(Endpoints.guestGroup(id));

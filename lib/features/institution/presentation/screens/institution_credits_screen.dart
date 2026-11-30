@@ -86,27 +86,27 @@ class InstitutionCreditsScreen extends StatelessWidget {
                                   if ((tx.note ?? '').isNotEmpty)
                                     Text(tx.note!,
                                         style: AppTextStyles.bodySmall.copyWith(color: context.textSecondary)),
-                                  if (tx.createdAt != null)
-                                    Text(_date(tx.createdAt!.toLocal()),
-                                        style: AppTextStyles.caption.copyWith(color: context.textSecondary)),
+                                  // The date and the balance wrap under the text: a
+                                  // second column beside it ran off a small phone.
+                                  Text(
+                                    [
+                                      if (tx.createdAt != null) _date(tx.createdAt!.toLocal()),
+                                      '${t.translate('institution_credits_after')} ${tx.balanceAfter}',
+                                    ].join(' · '),
+                                    style: AppTextStyles.caption.copyWith(color: context.textSecondary),
+                                  ),
                                 ],
                               ),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: Text(
-                                    tx.amount > 0 ? '+${tx.amount}' : '${tx.amount}',
-                                    style: AppTextStyles.titleSmall.copyWith(
-                                      color: tx.amount >= 0 ? AppColors.green600 : AppColors.red500,
-                                    ),
-                                  ),
+                            const SizedBox(width: AppSpacing.sm),
+                            Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Text(
+                                tx.amount > 0 ? '+${tx.amount}' : '${tx.amount}',
+                                style: AppTextStyles.titleSmall.copyWith(
+                                  color: tx.amount >= 0 ? AppColors.green600 : AppColors.red500,
                                 ),
-                                Text('${t.translate('institution_credits_after')} ${tx.balanceAfter}',
-                                    style: AppTextStyles.caption.copyWith(color: context.textSecondary)),
-                              ],
+                              ),
                             ),
                           ],
                         ),

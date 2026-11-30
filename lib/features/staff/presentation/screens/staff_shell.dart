@@ -23,11 +23,18 @@ class StaffShell extends StatefulWidget {
 }
 
 class _StaffShellState extends State<StaffShell> {
-  static const _tabs = [
-    ('staff_tab_today', Icons.today_outlined),
-    ('staff_tab_payments', Icons.receipt_long_outlined),
-    ('staff_tab_clients', Icons.people_outline),
-    ('staff_tab_events', Icons.event_outlined),
+  /// Label, icon and the permission the tab needs (Today is everyone's).
+  static const _all = [
+    ('staff_tab_today', Icons.today_outlined, null),
+    ('staff_tab_payments', Icons.receipt_long_outlined, 'payment-requests.review'),
+    ('staff_tab_clients', Icons.people_outline, 'clients.view'),
+    ('staff_tab_events', Icons.event_outlined, 'events.view'),
+  ];
+
+  /// The tabs this member's role opens: a support agent sees no payments.
+  late final _tabs = [
+    for (final tab in _all)
+      if (tab.$3 == null || widget.user.can(tab.$3!)) tab,
   ];
 
   int _index = 0;
@@ -40,12 +47,17 @@ class _StaffShellState extends State<StaffShell> {
         _opened.add(index);
       });
 
-  Widget _page(int index) => switch (index) {
-        0 => StaffTodayView(onOpenPayments: () => _go(1)),
-        1 => const StaffRequestsView(),
-        2 => const StaffClientsView(),
+  Widget _page(int index) => switch (_tabs[index].$1) {
+        'staff_tab_today' => StaffTodayView(onOpenPayments: _openPayments),
+        'staff_tab_payments' => const StaffRequestsView(),
+        'staff_tab_clients' => const StaffClientsView(),
         _ => const StaffEventsView(),
       };
+
+  void _openPayments() {
+    final index = _tabs.indexWhere((tab) => tab.$1 == 'staff_tab_payments');
+    if (index >= 0) _go(index);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +79,7 @@ class _StaffShellState extends State<StaffShell> {
           ),
         ],
       ),
-      body: wide
+      body: wide && _tabs.length > 1
           ? Row(
               children: [
                 NavigationRail(
@@ -75,7 +87,7 @@ class _StaffShellState extends State<StaffShell> {
                   onDestinationSelected: _go,
                   labelType: NavigationRailLabelType.all,
                   destinations: [
-                    for (final (key, icon) in _tabs)
+                    for (final (key, icon, _) in _tabs)
                       NavigationRailDestination(icon: Icon(icon), label: Text(context.tr(key))),
                   ],
                 ),
@@ -84,13 +96,13 @@ class _StaffShellState extends State<StaffShell> {
               ],
             )
           : body,
-      bottomNavigationBar: wide
+      bottomNavigationBar: wide || _tabs.length < 2
           ? null
           : NavigationBar(
               selectedIndex: _index,
               onDestinationSelected: _go,
               destinations: [
-                for (final (key, icon) in _tabs) NavigationDestination(icon: Icon(icon), label: context.tr(key)),
+                for (final (key, icon, _) in _tabs) NavigationDestination(icon: Icon(icon), label: context.tr(key)),
               ],
             ),
     );

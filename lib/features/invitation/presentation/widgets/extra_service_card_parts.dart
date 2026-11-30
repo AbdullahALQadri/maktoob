@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/core.dart';
-import '../../data/models/extra_service_model.dart';
+import '../../domain/entities/extra_service.dart';
 import '../cubit/invitation_cubit.dart';
 import 'extra_service_card.dart';
 
@@ -86,7 +86,7 @@ extension ExtraServiceCardParts on ExtraServiceCard {
 
   /// The picked level's price, or "from" the cheapest when the service has levels.
   String priceLabel(BuildContext context) {
-    final picked = context.select<InvitationCubit, ExtraServiceModel?>(
+    final picked = context.select<InvitationCubit, ExtraService?>(
       (c) {
         for (final s in c.state.selectedServices) {
           if (s.id == service.id) return s;

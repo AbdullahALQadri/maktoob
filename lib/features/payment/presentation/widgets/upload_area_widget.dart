@@ -36,9 +36,9 @@ class UploadAreaWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.cardBg,
         borderRadius: AppSpacing.borderRadiusLg,
-        border: Border.all(color: AppColors.gray200),
+        border: Border.all(color: context.borderColor),
       ),
       child: selectedFiles.isEmpty
           ? _EmptyState(onTap: isUploading ? null : onPickFile)
@@ -51,7 +51,7 @@ class UploadAreaWidget extends StatelessWidget {
                       .replaceAll('{count}', '${selectedFiles.length}')
                       .replaceAll('{max}', '$maxFiles'),
                   key: const Key('payment_receipts_count'),
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.gray900),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.textPrimary),
                 ),
                 AppSpacing.verticalSpace12,
                 Wrap(
@@ -83,7 +83,7 @@ class UploadAreaWidget extends StatelessWidget {
                           child: LinearProgressIndicator(
                             value: uploadProgress.clamp(0.0, 1.0),
                             minHeight: 6,
-                            backgroundColor: AppColors.gray200,
+                            backgroundColor: context.borderColor,
                             color: AppColors.primaryColor,
                           ),
                         ),
@@ -123,18 +123,18 @@ class _EmptyState extends StatelessWidget {
             Text(
               l.translate('payment_upload_tap'),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.gray900),
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.textPrimary),
             ),
             AppSpacing.verticalSpace4,
             Text(
               l.translate('payment_upload_hint'),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: AppColors.gray500),
+              style: TextStyle(fontSize: 13, color: context.iconSecondary),
             ),
             AppSpacing.verticalSpace8,
             Text(
               l.translate('payment_upload_formats'),
-              style: const TextStyle(fontSize: 12, color: AppColors.gray500),
+              style: TextStyle(fontSize: 12, color: context.iconSecondary),
             ),
           ],
         ),
@@ -166,7 +166,7 @@ class _Thumb extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: AppSpacing.borderRadiusMd,
-                border: Border.all(color: AppColors.gray200),
+                border: Border.all(color: context.borderColor),
               ),
               child: ClipRRect(borderRadius: AppSpacing.borderRadiusMd, child: image),
             ),
@@ -184,9 +184,9 @@ class _Thumb extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsetsDirectional.all(AppSpacing.xs),
                     decoration: BoxDecoration(
-                      color: AppColors.white,
+                      color: context.cardBg,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.gray200),
+                      border: Border.all(color: context.borderColor),
                     ),
                     child: const Icon(Icons.close, size: 16, color: AppColors.red500),
                   ),
@@ -199,9 +199,9 @@ class _Thumb extends StatelessWidget {
   }
 
   static Widget _fallback(BuildContext context, Object? error, StackTrace? stack) {
-    return const ColoredBox(
-      color: AppColors.gray100,
-      child: Center(child: Icon(Icons.image_outlined, color: AppColors.gray500)),
+    return ColoredBox(
+      color: context.inputFill,
+      child: Center(child: Icon(Icons.image_outlined, color: context.iconSecondary)),
     );
   }
 }
@@ -223,7 +223,7 @@ class _AddTile extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           borderRadius: AppSpacing.borderRadiusMd,
-          border: Border.all(color: AppColors.gray200),
+          border: Border.all(color: context.borderColor),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

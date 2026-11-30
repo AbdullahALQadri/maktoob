@@ -16,16 +16,6 @@ abstract class ApiConsumer {
       Map<String, dynamic>? queryParameters,
       dynamic params});
 
-  Future<dynamic> postCreateService(String path,
-      {Map<String, dynamic>? body,
-        Map<String, dynamic>? queryParameters,
-        dynamic params});
-
-  Future<dynamic> postRegister(String path,
-      {Map<String, dynamic>? body,
-      Map<String, dynamic>? queryParameters,
-      dynamic params});
-
   Future<dynamic> put(String path,
       {Map<String, dynamic>? body, Map<String, dynamic>? queryParameters});
 

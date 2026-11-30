@@ -9,7 +9,8 @@ class GuestGroupTile extends StatelessWidget {
   const GuestGroupTile({super.key, required this.group, required this.onTap});
 
   final GuestGroup group;
-  final VoidCallback onTap;
+  /// Null for a group still waiting to be sent: there is nothing to open.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -40,13 +41,13 @@ class GuestGroupTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    context.tr('groups_count', {'count': group.guestsCount}),
+                    group.pending ? context.tr('groups_pending') : context.tr('groups_count', {'count': group.guestsCount}),
                     style: TextStyle(fontSize: 12.5, color: context.textSecondary),
                   ),
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: context.textSecondary),
+            Icon(group.pending ? Icons.cloud_upload_outlined : Icons.chevron_right, color: context.textSecondary),
           ],
         ),
       ),

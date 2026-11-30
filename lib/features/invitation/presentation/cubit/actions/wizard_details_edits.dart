@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/models/location_model.dart';
+import '../../../domain/entities/event_location.dart';
 import '../invitation_state.dart';
 
 /// Step 1: what the host types and picks, before it is saved.
@@ -31,7 +31,7 @@ mixin WizardDetailsEdits on Cubit<InvitationState> {
   }
 
   /// Set custom location from Google Maps
-  void setCustomLocation(LocationModel location) {
+  void setCustomLocation(EventLocation location) {
     emit(state.copyWith(
       customLocation: location,
       clearSelectedVenue: true,

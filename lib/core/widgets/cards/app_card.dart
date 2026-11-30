@@ -93,34 +93,6 @@ class AppCard extends StatelessWidget {
     this.height,
   });
 
-  /// Creates a flat card with no border or shadow.
-  factory AppCard.flat({
-    Key? key,
-    required Widget child,
-    VoidCallback? onTap,
-    VoidCallback? onLongPress,
-    Color? backgroundColor,
-    double? borderRadius,
-    EdgeInsetsGeometry? padding,
-    EdgeInsetsGeometry? margin,
-    double? width,
-    double? height,
-  }) {
-    return AppCard(
-      key: key,
-      onTap: onTap,
-      onLongPress: onLongPress,
-      backgroundColor: backgroundColor,
-      borderRadius: borderRadius,
-      padding: padding,
-      margin: margin,
-      variant: CardVariant.flat,
-      width: width,
-      height: height,
-      child: child,
-    );
-  }
-
   /// Creates an outlined card with border.
   factory AppCard.outlined({
     Key? key,
@@ -147,66 +119,6 @@ class AppCard extends StatelessWidget {
       padding: padding,
       margin: margin,
       variant: CardVariant.outlined,
-      width: width,
-      height: height,
-      child: child,
-    );
-  }
-
-  /// Creates an elevated card with shadow.
-  factory AppCard.elevated({
-    Key? key,
-    required Widget child,
-    VoidCallback? onTap,
-    VoidCallback? onLongPress,
-    Color? backgroundColor,
-    double? borderRadius,
-    EdgeInsetsGeometry? padding,
-    EdgeInsetsGeometry? margin,
-    double elevation = 4,
-    Color? shadowColor,
-    double? width,
-    double? height,
-  }) {
-    return AppCard(
-      key: key,
-      onTap: onTap,
-      onLongPress: onLongPress,
-      backgroundColor: backgroundColor,
-      borderRadius: borderRadius,
-      padding: padding,
-      margin: margin,
-      elevation: elevation,
-      shadowColor: shadowColor,
-      variant: CardVariant.elevated,
-      width: width,
-      height: height,
-      child: child,
-    );
-  }
-
-  /// Creates a filled card with colored background.
-  factory AppCard.filled({
-    Key? key,
-    required Widget child,
-    VoidCallback? onTap,
-    VoidCallback? onLongPress,
-    Color? backgroundColor,
-    double? borderRadius,
-    EdgeInsetsGeometry? padding,
-    EdgeInsetsGeometry? margin,
-    double? width,
-    double? height,
-  }) {
-    return AppCard(
-      key: key,
-      onTap: onTap,
-      onLongPress: onLongPress,
-      backgroundColor: backgroundColor ?? AppColors.gray50,
-      borderRadius: borderRadius,
-      padding: padding,
-      margin: margin,
-      variant: CardVariant.filled,
       width: width,
       height: height,
       child: child,
@@ -272,13 +184,13 @@ class AppCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(radius),
           boxShadow: [
             BoxShadow(
-              color: shadowColor ?? AppColors.gray900.withValues(alpha: 0.08),
+              color: shadowColor ?? context.textPrimary.withValues(alpha: 0.08),
               blurRadius: elevation * 2,
               offset: Offset(0, elevation / 2),
               spreadRadius: 0,
             ),
             BoxShadow(
-              color: shadowColor ?? AppColors.gray900.withValues(alpha: 0.04),
+              color: shadowColor ?? context.textPrimary.withValues(alpha: 0.04),
               blurRadius: elevation,
               offset: Offset(0, elevation / 4),
               spreadRadius: 0,

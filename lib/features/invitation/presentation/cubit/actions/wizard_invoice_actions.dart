@@ -1,7 +1,7 @@
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/models/invoice_model.dart';
+import '../../../domain/entities/invoice.dart';
 import '../invitation_state.dart';
 import '../../../data/repositories/wizard_parsers.dart' show nonBlank;
 import 'wizard_deps.dart';
@@ -52,7 +52,7 @@ mixin WizardInvoiceActions on Cubit<InvitationState>, WizardDeps {
 
     final totalPrice = basePrice + servicesTotal + templateFee;
 
-    final invoice = InvoiceSummaryModel(
+    final invoice = InvoiceSummary(
       invoiceNumber: 'INV-${DateTime.now().millisecondsSinceEpoch}',
       basePrice: basePrice,
       servicesTotal: servicesTotal,

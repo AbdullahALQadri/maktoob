@@ -36,13 +36,7 @@ class OtpCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 30,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         children: [
@@ -110,13 +104,6 @@ class _OtpPinput extends StatelessWidget {
         color: context.themeSurface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.primaryColor, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryColor.withValues(alpha: 0.15),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
     );
 

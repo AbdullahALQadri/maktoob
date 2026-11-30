@@ -9,7 +9,10 @@ import '../../domain/entities/event_entity.dart';
 import '../../domain/entities/guest_entity.dart';
 import '../../domain/repositories/events_repository.dart';
 import '../datasources/events_local_data_source.dart';
+import '../models/event_model.dart';
 import '../datasources/events_remote_data_source.dart';
+
+part 'events_repository_edits.dart';
 
 class EventsRepositoryImpl implements EventsRepository {
   final EventsRemoteDataSource remoteDataSource;
@@ -144,40 +147,7 @@ class EventsRepositoryImpl implements EventsRepository {
   Future<Either<Failure, List<EventEntity>>> filterEvents({
     String? searchQuery,
     EventStatus? status,
-  }) async {
-    if (await networkInfo.isConnected) {
-      try {
-        final events = await remoteDataSource.filterEvents(
-          searchQuery: searchQuery,
-          status: status,
-        );
-        return Right(events.map((e) => e.toEntity()).toList());
-      } on ServerException catch (e) {
-        return Left(ServerFailure(message: e.message));
-      } catch (e) {
-        return Left(ServerFailure(message: e.toString()));
-      }
-    } else {
-      try {
-        final localEvents = await localDataSource.getCachedEvents();
-        final filteredEvents = localEvents.where((event) {
-          final matchesSearch = searchQuery == null ||
-              searchQuery.isEmpty ||
-              event.name.toLowerCase().contains(searchQuery.toLowerCase()) ||
-              event.type.toLowerCase().contains(searchQuery.toLowerCase()) ||
-              event.venue.toLowerCase().contains(searchQuery.toLowerCase());
-
-          final matchesStatus = status == null || event.status == status;
-
-          return matchesSearch && matchesStatus;
-        }).toList();
-
-        return Right(filteredEvents.map((e) => e.toEntity()).toList());
-      } on CacheException catch (e) {
-        return Left(CacheFailure(message: e.message));
-      }
-    }
-  }
+  }) => _filterEventsImpl(searchQuery: searchQuery, status: status);
 
   @override
   Future<Either<Failure, List<EventEntity>>> getCachedEvents() async {
@@ -191,21 +161,7 @@ class EventsRepositoryImpl implements EventsRepository {
 
   @override
   Future<Either<Failure, EditRequestEntity>> submitEditRequest(
-      String eventId, UpdateEventParams params) async {
-    if (await networkInfo.isConnected) {
-      try {
-        final request =
-            await remoteDataSource.submitEditRequest(eventId, params);
-        return Right(request.toEntity());
-      } on ServerException catch (e) {
-        return Left(ServerFailure(message: e.message));
-      } catch (e) {
-        return Left(ServerFailure(message: e.toString()));
-      }
-    } else {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    }
-  }
+      String eventId, UpdateEventParams params) => _submitEditRequestImpl(eventId, params);
 
   @override
   Future<bool> hasPendingPaymentRequest(String eventId) async {
@@ -219,20 +175,7 @@ class EventsRepositoryImpl implements EventsRepository {
 
   @override
   Future<Either<Failure, List<EditRequestEntity>>> getEditRequests(
-      String eventId) async {
-    if (await networkInfo.isConnected) {
-      try {
-        final requests = await remoteDataSource.getEditRequests(eventId);
-        return Right(requests.map((r) => r.toEntity()).toList());
-      } on ServerException catch (e) {
-        return Left(ServerFailure(message: e.message));
-      } catch (e) {
-        return Left(ServerFailure(message: e.toString()));
-      }
-    } else {
-      return const Left(NetworkFailure(message: 'No internet connection'));
-    }
-  }
+      String eventId) => _getEditRequestsImpl(eventId);
 
   @override
   Future<Either<Failure, Map<String, dynamic>>> sendInvitations(String eventId, String method) =>
@@ -258,33 +201,6 @@ class EventsRepositoryImpl implements EventsRepository {
         method: 'DELETE',
         path: Endpoints.invitation(int.parse(invitationId)),
       );
-
-  /// Like [_guard], but with no connection the action is queued and sent
-  /// when it returns ([QueuedOfflineFailure] tells the screen so).
-  Future<Either<Failure, void>> _guardOrQueue(
-    Future<void> Function() call, {
-    required String label,
-    required String method,
-    required String path,
-  }) async {
-    final queue = pendingActions;
-    Future<Either<Failure, void>> queued() async {
-      await queue!.enqueue(label: label, method: method, path: path);
-      return const Left(QueuedOfflineFailure());
-    }
-
-    if (queue != null && !await networkInfo.isConnected) return queued();
-    try {
-      await call();
-      return const Right(null);
-    } on NoInternetConnectionException {
-      return queue != null ? queued() : const Left(NetworkFailure(message: 'No internet connection'));
-    } on ServerException catch (e) {
-      return Left(ServerFailure(message: e.message));
-    } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
-    }
-  }
 
   Future<Either<Failure, T>> _guard<T>(Future<T> Function() call) async {
     if (!await networkInfo.isConnected) {

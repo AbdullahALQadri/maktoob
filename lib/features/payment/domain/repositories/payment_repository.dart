@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import '../../../../core/error/failures.dart';
 import '../entities/bank_details_entity.dart';
 import '../entities/payment_entity.dart';
+import '../entities/payment_funder.dart';
 import '../entities/payment_method.dart';
 
 abstract class PaymentRepository {
@@ -16,6 +17,7 @@ abstract class PaymentRepository {
     String? walletProvider,
     String? endpoint,
     String? currency,
+    PaymentFunder? funder,
   });
 
   /// Gets the bank details for payment

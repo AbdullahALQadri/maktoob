@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/core.dart';
-import '../../data/models/extra_service_model.dart';
+import '../../domain/entities/extra_service.dart';
 
 /// Summary bar showing selected services and total price.
 class ServicesSummaryBar extends StatelessWidget {
-  final List<ExtraServiceModel> selectedServices;
+  final List<ExtraService> selectedServices;
   final bool isEnglish;
 
   const ServicesSummaryBar({

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../domain/entities/payment_funder.dart';
 import '../../domain/entities/bank_details_entity.dart';
 import '../../domain/entities/payment_method.dart';
 import '../../domain/usecases/get_bank_details_usecase.dart';
@@ -107,6 +108,7 @@ class PaymentCubit extends Cubit<PaymentState> {
     String? walletProvider,
     String? endpoint,
     String? currency,
+    PaymentFunder? funder,
   }) async {
     final currentFiles =
         method.requiresReceipt ? state.selectedFiles : const <PlatformFile>[];
@@ -148,6 +150,7 @@ class PaymentCubit extends Cubit<PaymentState> {
         walletProvider: method == PaymentMethod.wallet ? walletProvider : null,
         endpoint: endpoint,
         currency: currency,
+        funder: funder,
       ),
     );
 

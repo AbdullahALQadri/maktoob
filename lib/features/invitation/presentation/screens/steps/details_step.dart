@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../config/locale/l10n_context.dart';
 import '../../../../../core/core.dart';
-import '../../../data/models/location_model.dart';
+import '../../../domain/entities/event_location.dart';
 import '../../../domain/utils/event_setup_rules.dart';
 import '../../cubit/invitation_cubit.dart';
 import '../../cubit/invitation_state.dart';
+import '../../widgets/checkout/checkout_headers.dart';
+import '../../widgets/checkout/package_overview.dart';
 import '../../widgets/details/event_date_time_card.dart';
 import '../../widgets/details/event_title_and_pin.dart';
 import '../../widgets/details/event_type_trigger.dart';
@@ -25,6 +27,7 @@ class _DetailsStepState extends State<DetailsStep> {
   final _name = TextEditingController();
   final _place = TextEditingController();
   final _description = TextEditingController();
+  final _customLimit = TextEditingController();
 
   /// Turns on the inline "required" messages once the host tries to go on.
   bool _showFieldErrors = false;
@@ -46,6 +49,7 @@ class _DetailsStepState extends State<DetailsStep> {
     _name.dispose();
     _place.dispose();
     _description.dispose();
+    _customLimit.dispose();
     super.dispose();
   }
 
@@ -53,7 +57,7 @@ class _DetailsStepState extends State<DetailsStep> {
     // The typed line is the whole place; a map pin, if any, is kept.
     final pin = state.customLocation;
     context.read<InvitationCubit>().setCustomLocation(
-          LocationModel(
+          EventLocation(
             placeName: text,
             address: pin?.address ?? '',
             latitude: pin?.latitude ?? 0,
@@ -77,7 +81,7 @@ class _DetailsStepState extends State<DetailsStep> {
             }
             final typed = _place.text.trim();
             cubit.setCustomLocation(
-              LocationModel(
+              EventLocation(
                 latitude: picked.latitude,
                 longitude: picked.longitude,
                 address: picked.address,
@@ -115,10 +119,16 @@ class _DetailsStepState extends State<DetailsStep> {
       listener: (context, state) {
         // A draft was just loaded: show what it holds.
         if (_name.text.isEmpty && _place.text.isEmpty && _description.text.isEmpty) _fill(state);
+        // The draft just appeared (resumed): its own package list and choice.
+        if (state.draftEventId != null && !state.isLoadingPackages && state.selectedPackage == null) {
+          context.read<InvitationCubit>().loadPackages();
+        }
         showWizardError(context, state);
       },
       builder: (context, state) {
-        final ready = state.canProceedFromEventType && state.canProceedFromEventDetails;
+        // As on the portal's first page: the occasion, its details and a package.
+        final ready =
+            state.canProceedFromEventType && state.canProceedFromEventDetails && state.canProceedFromPackage;
         return WizardStepFrame(
           step: InvitationStep.details,
           actionLabel: context.tr('wizard_save_and_continue'),
@@ -164,6 +174,15 @@ class _DetailsStepState extends State<DetailsStep> {
                 hintText: context.tr('wizard_description_hint'),
                 maxLines: 3,
               ),
+            ),
+            const SizedBox(height: 24),
+            CheckoutSectionLabel(text: context.tr('wizard_package_title')),
+            const SizedBox(height: 10),
+            PackageOverview(
+              key: const Key('details_packages'),
+              state: state,
+              isEnglish: context.languageCode == 'en',
+              customLimitController: _customLimit,
             ),
           ],
         );

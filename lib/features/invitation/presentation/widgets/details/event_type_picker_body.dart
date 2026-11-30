@@ -8,8 +8,8 @@ import 'event_type_picker_parts.dart';
 class EventTypePickerBody extends StatefulWidget {
   final InvitationState state;
   final bool isEnglish;
-  final IconData Function(EventTypeModel?) iconFor;
-  final void Function(EventTypeModel) onSelect;
+  final IconData Function(EventType?) iconFor;
+  final void Function(EventType) onSelect;
   final VoidCallback onTapCustom;
   final VoidCallback onRetry;
 
@@ -30,7 +30,7 @@ class EventTypePickerBody extends StatefulWidget {
 
 class _EventTypePickerBodyState extends State<EventTypePickerBody> {
   /// Step B when non-null: the group whose types are listed.
-  EventTypeGroupModel? _openGroup;
+  EventTypeGroup? _openGroup;
 
   InvitationState get state => widget.state;
   bool get isEnglish => widget.isEnglish;
@@ -141,7 +141,7 @@ class _EventTypePickerBodyState extends State<EventTypePickerBody> {
     );
   }
 
-  int? _groupIdOf(EventTypeModel? type) {
+  int? _groupIdOf(EventType? type) {
     if (type == null) return null;
     if (type.groupId != null) return type.groupId;
     // Custom types (no group) live under "other".
@@ -151,14 +151,14 @@ class _EventTypePickerBodyState extends State<EventTypePickerBody> {
     return null;
   }
 
-  bool _isOtherGroup(EventTypeGroupModel g) {
+  bool _isOtherGroup(EventTypeGroup g) {
     if (g.isOther) return true;
     // No explicit "other" slug: the custom entry goes in the last group.
     final groups = state.availableEventTypeGroups;
     return !groups.any((x) => x.isOther) && groups.last.id == g.id;
   }
 
-  List<EventTypeModel> _typesOf(EventTypeGroupModel g) {
+  List<EventType> _typesOf(EventTypeGroup g) {
     final knownIds = state.availableEventTypeGroups.map((x) => x.id).toSet();
     return state.availableEventTypes.where((t) {
       if (t.groupId == g.id) return true;
@@ -168,7 +168,7 @@ class _EventTypePickerBodyState extends State<EventTypePickerBody> {
     }).toList();
   }
 
-  Widget _flatList(BuildContext context, List<EventTypeModel> types,
+  Widget _flatList(BuildContext context, List<EventType> types,
       AppLocalizations? l,
       {required bool showCustom}) {
     final count = types.length + (showCustom ? 1 : 0);

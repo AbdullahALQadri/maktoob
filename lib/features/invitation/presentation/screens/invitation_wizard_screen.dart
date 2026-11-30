@@ -83,6 +83,8 @@ class _InvitationWizardScreenState extends State<InvitationWizardScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => _askEventOwner());
     }
     await cubit.initializeWizard(draftEventId: widget.draftEventId);
+    // Step 1 offers the packages; a resumed draft brings its own choice.
+    if (!cubit.isClosed) await cubit.loadPackages();
     if (widget.draftEventId == null &&
         (widget.initialEventTypeId != null || widget.initialTemplateId != null) &&
         !cubit.isClosed) {
@@ -114,6 +116,8 @@ class _InvitationWizardScreenState extends State<InvitationWizardScreen> {
       institutionName: picked?.name,
       credits: picked?.credits,
     );
+    // An institution has its own packages and prices.
+    if (picked?.institutionId != null) await cubit.loadPackages();
   }
 
   @override

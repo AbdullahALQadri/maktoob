@@ -115,20 +115,6 @@ class _FixtureApi implements ApiConsumer {
     dynamic params,
   }) async => _ok();
   @override
-  Future<dynamic> postCreateService(
-    String path, {
-    Map<String, dynamic>? body,
-    Map<String, dynamic>? queryParameters,
-    dynamic params,
-  }) async => _ok();
-  @override
-  Future<dynamic> postRegister(
-    String path, {
-    Map<String, dynamic>? body,
-    Map<String, dynamic>? queryParameters,
-    dynamic params,
-  }) async => _ok();
-  @override
   Future<dynamic> put(
     String path, {
     Map<String, dynamic>? body,

@@ -7,11 +7,13 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/phone_normalizer.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
-import '../../data/models/invitation_draft_model.dart';
+import '../../domain/entities/guest_info.dart';
+
+part 'contact_picker_view.dart';
 
 class ContactPickerWidget extends StatefulWidget {
-  final List<GuestInfoModel> previouslySelected;
-  final Function(List<GuestInfoModel>) onContactsSelected;
+  final List<GuestInfo> previouslySelected;
+  final Function(List<GuestInfo>) onContactsSelected;
 
   const ContactPickerWidget({
     super.key,
@@ -56,60 +58,6 @@ class _ContactPickerWidgetState extends State<ContactPickerWidget> {
 
   bool _isValidPalestinianNumber(String phone) {
     return PhoneNormalizer.isValidPalestinian(phone);
-  }
-
-  Future<void> _loadContacts() async {
-    final t = AppLocalizations.of(context)!;
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      // Read only: WRITE_CONTACTS is not in the manifest, so asking for it
-      // made Android report "denied" even after the user granted read access.
-      // iOS 18 "limited" (the user picked some contacts) is enough too.
-      final status = await FlutterContacts.permissions.request(PermissionType.read);
-      final hasPermission = status == PermissionStatus.granted || status == PermissionStatus.limited;
-
-      if (!hasPermission) {
-        if (!mounted) return;
-        setState(() {
-          _errorMessage = t.translate('contacts_permission_required');
-          _isLoading = false;
-        });
-        return;
-      }
-
-      final contacts = await FlutterContacts.getAll(
-        properties: {ContactProperty.name, ContactProperty.phone},
-      );
-
-      // Filter contacts with valid Palestinian phone numbers
-      final validContacts = contacts.where((contact) {
-        return contact.phones.any((phone) =>
-          _isValidPalestinianNumber(phone.number));
-      }).toList();
-
-      // Sort by name
-      validContacts.sort((a, b) =>
-        (a.shownName).compareTo(b.shownName));
-
-      if (!mounted) return;
-      setState(() {
-        _contacts = validContacts;
-        _filteredContacts = validContacts;
-        _isLoading = false;
-      });
-    } catch (e, stackTrace) {
-      debugPrint('Error loading contacts: $e');
-      debugPrint('Stack trace: $stackTrace');
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = '${t.translate('contacts_error_loading')}\n$e';
-        _isLoading = false;
-      });
-    }
   }
 
   void _filterContacts(String query) {
@@ -159,7 +107,7 @@ class _ContactPickerWidgetState extends State<ContactPickerWidget> {
   }
 
   void _confirmSelection() {
-    final selectedGuests = <GuestInfoModel>[];
+    final selectedGuests = <GuestInfo>[];
 
     for (var contact in _contacts) {
       final validPhone = contact.phones.firstWhere(
@@ -170,7 +118,7 @@ class _ContactPickerWidgetState extends State<ContactPickerWidget> {
       final normalizedPhone = _normalizePhone(validPhone.number);
 
       if (_selectedPhones.contains(normalizedPhone)) {
-        selectedGuests.add(GuestInfoModel(
+        selectedGuests.add(GuestInfo(
           name: contact.shownName,
           phone: normalizedPhone,
           source: GuestSource.contacts,
@@ -183,107 +131,10 @@ class _ContactPickerWidgetState extends State<ContactPickerWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(t.translate('contacts_select_title')),
-        centerTitle: true,
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          TextButton(
-            onPressed: _selectedPhones.isEmpty ? null : _confirmSelection,
-            child: Text(
-              '${t.translate('common_confirm')} (${_selectedPhones.length})',
-              style: TextStyle(
-                color: _selectedPhones.isEmpty
-                    ? Colors.white54
-                    : Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          // Search Field
-          Container(
-            padding: const EdgeInsets.all(16),
-            color: Colors.white,
-            child: AppTextField(
-              controller: _searchController,
-              hintText: t.translate('contacts_search_hint'),
-              prefixIcon: Icons.search,
-              onChanged: _filterContacts,
-            ),
-          ),
+  Widget build(BuildContext context) => _buildView(context);
 
-          // Info banner
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: AppColors.primary.withValues(alpha: 0.1),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    t.translate('contacts_palestinian_only'),
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Content
-          Expanded(
-            child: ContactPickerList(
-              isLoading: _isLoading,
-              errorMessage: _errorMessage,
-              contacts: _filteredContacts,
-              hasAnyContact: _contacts.isNotEmpty,
-              isSelected: _isContactSelected,
-              isValidNumber: _isValidPalestinianNumber,
-              onToggle: _toggleContact,
-              onRetry: _loadContacts,
-            ),
-          ),
-
-          // Bottom confirm button
-          if (_selectedPhones.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: PrimaryButton(
-                text: '${t.translate('guest_add_button')} (${_selectedPhones.length})',
-                onPressed: _confirmSelection,
-                width: double.infinity,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  /// Lets the parts of this screen kept in other files rebuild it.
+  void _change(VoidCallback change) => setState(change);
 }
 
 extension on Contact {

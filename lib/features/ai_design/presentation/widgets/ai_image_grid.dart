@@ -95,9 +95,6 @@ class _ImageCard extends StatelessWidget {
             color: isSelected ? primary : Colors.transparent,
             width: 3,
           ),
-          boxShadow: isSelected
-              ? [BoxShadow(color: primary.withValues(alpha: 0.3), blurRadius: 8)]
-              : [],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),

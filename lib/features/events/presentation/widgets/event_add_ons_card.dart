@@ -62,7 +62,7 @@ class _AddOnsBody extends StatelessWidget {
           decoration: BoxDecoration(
             color: context.cardBg,
             borderRadius: AppSpacing.borderRadiusLg,
-            border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? AppColors.darkBorder : AppColors.gray200),
+            border: Border.all(color: Theme.of(context).brightness == Brightness.dark ? AppColors.darkBorder : context.borderColor),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -197,7 +197,7 @@ class _ServiceRow extends StatelessWidget {
       AddOnStatus.awaitingPayment => (AppColors.blue50, AppColors.primaryDark),
       AddOnStatus.confirmed || AddOnStatus.completed || AddOnStatus.pending => (AppColors.green50, AppColors.green600),
       AddOnStatus.declined => (AppColors.red100, AppColors.red500),
-      _ => (AppColors.gray100, AppColors.gray600),
+      _ => (context.inputFill, context.textSecondary),
     };
     return Padding(
       padding: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),

@@ -16,7 +16,7 @@ class WizardFormSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ColoredBox(
-      color: AppColors.surfaceBg,
+      color: context.scaffoldBg,
       child: SafeArea(
         child: ShimmerLoading(
           child: SingleChildScrollView(
@@ -71,7 +71,7 @@ class ServicesListSkeleton extends StatelessWidget {
           decoration: BoxDecoration(
             color: context.cardBg,
             borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            border: Border.all(color: AppColors.gray200),
+            border: Border.all(color: context.borderColor),
           ),
           child: Row(
             children: [
@@ -115,7 +115,7 @@ class PackageListSkeleton extends StatelessWidget {
               decoration: BoxDecoration(
                 color: context.cardBg,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                border: Border.all(color: AppColors.gray200),
+                border: Border.all(color: context.borderColor),
               ),
               child: Row(
                 children: [

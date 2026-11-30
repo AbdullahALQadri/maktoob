@@ -3,17 +3,17 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/error/failures.dart';
-import '../../data/models/door_models.dart';
 import '../../domain/entities/door_entities.dart';
 import '../../domain/repositories/door_admin_repository.dart';
+import '../../domain/entities/door_admin_entities.dart';
 
 class DoorAdminState extends Equatable {
   final bool loading;
   final bool offline;
   final String? error;
-  final DoorSummaryModel? summary;
+  final DoorSummary? summary;
   final List<DoorGate> gates;
-  final List<DoorCodeModel> codes;
+  final List<DoorCode> codes;
 
   /// The code created last (the plain code is shown once).
   final DoorCodeCreated? created;
@@ -35,9 +35,9 @@ class DoorAdminState extends Equatable {
     bool? offline,
     String? error,
     bool clearError = false,
-    DoorSummaryModel? summary,
+    DoorSummary? summary,
     List<DoorGate>? gates,
-    List<DoorCodeModel>? codes,
+    List<DoorCode>? codes,
     DoorCodeCreated? created,
     bool clearCreated = false,
   }) => DoorAdminState(

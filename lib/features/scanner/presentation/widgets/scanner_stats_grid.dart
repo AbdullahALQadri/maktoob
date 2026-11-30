@@ -68,13 +68,7 @@ class _StatCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(context.dynamicWidth(0.04)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.2),
-            blurRadius: context.dynamicWidth(0.024),
-            offset: Offset(0, context.dynamicHeight(0.005)),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         children: [

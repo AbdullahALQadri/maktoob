@@ -4,7 +4,7 @@ import '../../../../core/error/failures.dart';
 import '../../domain/entities/door_entities.dart';
 import '../../domain/repositories/door_admin_repository.dart';
 import '../datasources/door_remote_data_source.dart';
-import '../models/door_models.dart';
+import '../../domain/entities/door_admin_entities.dart';
 
 class DoorAdminRepositoryImpl implements DoorAdminRepository {
   final DoorRemoteDataSource remote;
@@ -26,7 +26,7 @@ class DoorAdminRepositoryImpl implements DoorAdminRepository {
   }
 
   @override
-  Future<Either<Failure, DoorSummaryModel>> summary(DoorSession session) => _guard(() => remote.summary(session));
+  Future<Either<Failure, DoorSummary>> summary(DoorSession session) => _guard(() => remote.summary(session));
 
   @override
   Future<Either<Failure, List<DoorGate>>> gates(DoorSession session) => _guard(() => remote.gates(session));
@@ -48,7 +48,7 @@ class DoorAdminRepositoryImpl implements DoorAdminRepository {
   Future<Either<Failure, void>> deleteGate(DoorSession session, int id) => _guard(() => remote.deleteGate(session, id));
 
   @override
-  Future<Either<Failure, List<DoorCodeModel>>> codes(DoorSession session) => _guard(() => remote.codes(session));
+  Future<Either<Failure, List<DoorCode>>> codes(DoorSession session) => _guard(() => remote.codes(session));
 
   @override
   Future<Either<Failure, DoorCodeCreated>> createCode(

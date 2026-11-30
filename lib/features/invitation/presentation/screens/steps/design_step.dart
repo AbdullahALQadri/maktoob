@@ -95,7 +95,8 @@ class _DesignStepState extends State<DesignStep> with WidgetsBindingObserver {
         return WizardStepFrame(
           step: InvitationStep.design,
           actionLabel: context.tr('wizard_next_settings'),
-          onAction: hasDesign ? cubit.nextStep : null,
+          // A design can be chosen later; the portal lets the host go on too.
+          onAction: cubit.nextStep,
           children: [
             Text(
               context.tr('wizard_design_title'),

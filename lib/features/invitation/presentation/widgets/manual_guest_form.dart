@@ -7,10 +7,10 @@ import '../../../../core/utils/phone_normalizer.dart';
 import '../../../../core/widgets/buttons/primary_button.dart';
 import '../../../../core/widgets/snackbar/app_snackbar.dart';
 import '../../../../core/widgets/inputs/app_text_field.dart';
-import '../../data/models/invitation_draft_model.dart';
+import '../../domain/entities/guest_info.dart';
 
 class ManualGuestForm extends StatefulWidget {
-  final Function(GuestInfoModel) onGuestAdded;
+  final Function(GuestInfo) onGuestAdded;
 
   const ManualGuestForm({
     super.key,
@@ -62,7 +62,7 @@ class _ManualGuestFormState extends State<ManualGuestForm> {
       final normalizedPhone = _normalizePhone(_phoneController.text.trim());
       final guestName = _nameController.text.trim();
 
-      final guest = GuestInfoModel(
+      final guest = GuestInfo(
         name: guestName,
         phone: normalizedPhone,
         source: GuestSource.manual,
@@ -95,13 +95,7 @@ class _ManualGuestFormState extends State<ManualGuestForm> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: context.borderColor),
       ),
       child: Form(
         key: _formKey,

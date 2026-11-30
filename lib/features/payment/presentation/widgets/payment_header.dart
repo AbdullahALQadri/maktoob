@@ -21,19 +21,12 @@ class PaymentHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.blue600, AppColors.primaryColor],
+          colors: [AppColors.primaryColor, AppColors.tertiaryColor],
         ),
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(context.dynamicWidth(0.101)),
           bottomRight: Radius.circular(context.dynamicWidth(0.101)),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryColor.withValues(alpha: 0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
       child: Row(
         children: [

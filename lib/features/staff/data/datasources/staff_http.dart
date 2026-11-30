@@ -31,8 +31,10 @@ class StaffHttp {
   Future<Map<String, dynamic>> post(String path, {Map<String, dynamic>? body, bool signedIn = true}) =>
       _send('POST', path, body: body, signedIn: signedIn);
 
-  /// A private file (an ID photo, a certificate): bytes kept in memory,
-  /// never written to the phone.
+  Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) => _send('PUT', path, body: body);
+
+  /// A private file (an ID photo, a certificate): bytes handed to the caller, which
+  /// decides how long they live.
   Future<Uint8List> bytes(String path) async {
     final token = await tokens.read();
     if (token == null || token.isEmpty) throw const UnauthorizedException();

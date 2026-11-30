@@ -52,13 +52,6 @@ class SelectedPackageCard extends StatelessWidget {
           end: Alignment.bottomLeft,
           colors: [AppColors.primaryColor, AppColors.tertiaryColor],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryColor.withValues(alpha: 0.18),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       padding: const EdgeInsets.all(1.5),
       child: Container(

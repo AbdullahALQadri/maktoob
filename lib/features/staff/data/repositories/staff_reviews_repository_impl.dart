@@ -4,6 +4,7 @@ import 'package:dartz/dartz.dart';
 
 import '../../../../core/api/staff_end_points.dart';
 import '../../../../core/error/repository_guard.dart';
+import '../../domain/entities/staff_detail_entities.dart';
 import '../../domain/entities/staff_review_entities.dart';
 import '../../domain/repositories/staff_repository.dart';
 import '../../domain/repositories/staff_reviews_repository.dart';
@@ -44,8 +45,14 @@ class StaffReviewsRepositoryImpl implements StaffReviewsRepository {
   StaffResult<Unit> rejectIdentity(int id, String reason) => _done(StaffEndpoints.adminIdentityReject(id), {'reason': reason});
 
   @override
-  StaffResult<List<StaffInstitution>> institutions() => guardCall(() async {
-        final response = await http.get(StaffEndpoints.adminInstitutions, query: _pending);
+  StaffResult<String> revealIdentityNumber(int id) => guardCall(() async {
+        final data = StaffModels.data(await http.post(StaffEndpoints.adminIdentityReveal(id)));
+        return '${data['document_number'] ?? ''}';
+      });
+
+  @override
+  StaffResult<List<StaffInstitution>> institutions({String status = 'pending'}) => guardCall(() async {
+        final response = await http.get(StaffEndpoints.adminInstitutions, query: {'status': status, 'per_page': 50});
         return StaffModels.rows(response, StaffReviewModels.institution);
       });
 
@@ -65,6 +72,15 @@ class StaffReviewsRepositoryImpl implements StaffReviewsRepository {
   @override
   StaffResult<Unit> rejectInstitution(int id, String reason) =>
       _done(StaffEndpoints.adminInstitutionReject(id), {'reason': reason});
+
+  @override
+  StaffResult<StaffInstitution> changeInstitution(StaffInstitutionChange change) => guardCall(() async {
+        final path = StaffEndpoints.adminInstitutionAction(change.id, change.action);
+        final response = change.action == 'pricing'
+            ? await http.put(path, body: change.body)
+            : await http.post(path, body: change.body);
+        return StaffReviewModels.institution(StaffModels.data(response));
+      });
 
   StaffResult<Unit> _done(String path, Map<String, dynamic> body) => guardCall(() async {
         await http.post(path, body: body);

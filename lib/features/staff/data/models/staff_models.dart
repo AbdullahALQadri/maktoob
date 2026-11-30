@@ -4,9 +4,15 @@ import '../../domain/entities/staff_entities.dart';
 class StaffModels {
   const StaffModels._();
 
-  static StaffUser user(dynamic json) {
+  /// [permissions] comes beside the user in the sign-in and profile answers.
+  static StaffUser user(dynamic json, {dynamic permissions}) {
     final map = _map(json);
-    return StaffUser(name: '${map['name'] ?? ''}', email: _text(map['email']));
+    return StaffUser(
+      name: '${map['name'] ?? ''}',
+      email: _text(map['email']),
+      permissions: {for (final slug in permissions is List ? permissions : const []) '$slug'},
+      isSuperAdmin: map['is_super_admin'] == true,
+    );
   }
 
   static StaffToday today(dynamic json) {

@@ -79,7 +79,7 @@ class SpotlightCard extends StatelessWidget {
           FilledButton.icon(
             onPressed: onAction,
             style: FilledButton.styleFrom(
-              backgroundColor: AppColors.white,
+              backgroundColor: context.cardBg,
               foregroundColor: mood.ink,
               minimumSize: const Size.fromHeight(48),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

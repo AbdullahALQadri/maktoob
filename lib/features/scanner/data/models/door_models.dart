@@ -1,7 +1,7 @@
+import '../../domain/entities/door_admin_entities.dart';
 import '../../domain/entities/door_entities.dart';
 
 part 'door_models/management_models.dart';
-part 'door_models/report_models.dart';
 part 'door_models/sync_models.dart';
 
 /// JSON for the offline door API (`maktoob-backend/app/Services/Door`).
@@ -119,6 +119,64 @@ class DoorJson {
     'device_name': c.deviceName,
     'source': c.source,
   };
+
+  // The host's management: door codes, the report, the paired phones.
+
+  static DoorCode code(Map<String, dynamic> j) => DoorCode(
+    id: _int(j['id']),
+    label: _str(j['label']),
+    hint: '${j['hint'] ?? ''}',
+    gateId: _intOrNull(j['gate_id']),
+    maxDevices: _int(j['max_devices'], 1),
+    usedCount: _int(j['used_count']),
+    expiresAt: _date(j['expires_at']),
+    revoked: j['revoked'] == true,
+    usable: j['usable'] != false,
+  );
+
+  static DoorCodeCreated codeCreated(Map<String, dynamic> j) => DoorCodeCreated(
+    code: '${j['code'] ?? ''}',
+    shareText: '${j['share_text'] ?? ''}',
+    doorCode: DoorJson.code(_map(j['door_code'])),
+  );
+
+  static DoorSummary summary(Map<String, dynamic> j) {
+    final t = _map(j['totals']);
+    final noGate = _map(j['no_gate']);
+    return DoorSummary(
+      invitations: _int(t['invitations']),
+      checkedIn: _int(t['checked_in']),
+      companions: _int(t['companions']),
+      people: _int(t['people']),
+      flagged: _int(t['flagged']),
+      days: _list(j['days'])
+          .map(
+            (d) =>
+                DoorDayCount(date: '${d['date'] ?? ''}', guests: _int(d['guests']), companions: _int(d['companions'])),
+          )
+          .toList(),
+      gates: _list(j['gates'])
+          .map(
+            (g) => DoorGateCount(gate: DoorJson.gate(g), guests: _int(g['guests']), companions: _int(g['companions'])),
+          )
+          .toList(),
+      noGate: DoorGateCount(gate: null, guests: _int(noGate['guests']), companions: _int(noGate['companions'])),
+      devices: _list(j['devices']).map(DoorJson.device).toList(),
+      canManage: j['can_manage'] == true,
+    );
+  }
+
+  static DoorDevice device(Map<String, dynamic> j) => DoorDevice(
+    id: _int(j['id']),
+    kind: '${j['kind'] ?? 'paired'}',
+    name: '${j['name'] ?? ''}',
+    gateId: _intOrNull(j['gate_id']),
+    lastSeenAt: _date(j['last_seen_at']),
+    lastSyncAt: _date(j['last_sync_at']),
+    pending: _int(j['pending']),
+    revoked: j['revoked'] == true,
+    checkIns: _int(j['check_ins']),
+  );
 }
 
 /// A pack entry: the guest and the hashes that find them.

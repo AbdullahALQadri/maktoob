@@ -26,7 +26,7 @@ class PaymentMethodDetails extends StatelessWidget {
         rows = [
           Text(
             l.translate('payment_cash_details'),
-            style: const TextStyle(fontSize: 14, height: 1.5, color: AppColors.gray700),
+            style: TextStyle(fontSize: 14, height: 1.5, color: context.textTertiary),
           ),
         ];
       case PaymentMethod.bankTransfer:
@@ -56,9 +56,9 @@ class PaymentMethodDetails extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsetsDirectional.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.cardBg,
         borderRadius: AppSpacing.borderRadiusLg,
-        border: Border.all(color: AppColors.gray200),
+        border: Border.all(color: context.borderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -66,7 +66,7 @@ class PaymentMethodDetails extends StatelessWidget {
           ...rows,
           if (choice.method != PaymentMethod.cash && instructions != null) ...[
             AppSpacing.verticalSpace4,
-            Text(instructions, style: const TextStyle(fontSize: 13, height: 1.5, color: AppColors.gray600)),
+            Text(instructions, style: TextStyle(fontSize: 13, height: 1.5, color: context.textSecondary)),
           ],
         ],
       ),
@@ -92,19 +92,19 @@ class _CopyRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 110,
-            child: Text(label, style: const TextStyle(fontSize: 14, color: AppColors.gray500)),
+            child: Text(label, style: TextStyle(fontSize: 14, color: context.iconSecondary)),
           ),
           Expanded(
             child: SelectableText(
               v,
               textDirection: copyable ? TextDirection.ltr : null,
-              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.gray900),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.textPrimary),
             ),
           ),
           if (copyable)
             IconButton(
               tooltip: l.translate('bank_details_copy'),
-              icon: const Icon(Icons.copy, size: 18, color: AppColors.gray500),
+              icon: Icon(Icons.copy, size: 18, color: context.iconSecondary),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: v));
                 ScaffoldMessenger.of(context).showSnackBar(

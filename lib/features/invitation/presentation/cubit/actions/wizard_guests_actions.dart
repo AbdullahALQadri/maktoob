@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../data/models/invitation_draft_model.dart';
+import '../../../domain/entities/guest_info.dart';
 import '../invitation_state.dart';
 import 'wizard_deps.dart';
 
 /// Step 2: the guest list, merged from contacts, Excel and typed names.
 mixin WizardGuestsActions on Cubit<InvitationState>, WizardDeps {
   /// Add guests from mobile contacts
-  void addContactGuests(List<GuestInfoModel> contactGuests) {
+  void addContactGuests(List<GuestInfo> contactGuests) {
     emit(state.copyWith(
       contactsGuests: contactGuests,
     ));
@@ -18,7 +18,7 @@ mixin WizardGuestsActions on Cubit<InvitationState>, WizardDeps {
 
   /// Adds the people of a saved group (those with a mobile number) and
   /// returns how many are new to the list.
-  int addSavedGuests(List<GuestInfoModel> saved) {
+  int addSavedGuests(List<GuestInfo> saved) {
     final before = state.guests.length;
     emit(state.copyWith(
       manualGuests: [
@@ -35,8 +35,8 @@ mixin WizardGuestsActions on Cubit<InvitationState>, WizardDeps {
   }
 
   /// Add a manual guest
-  void addManualGuest(GuestInfoModel guest) {
-    final newManualGuests = List<GuestInfoModel>.from(state.manualGuests)
+  void addManualGuest(GuestInfo guest) {
+    final newManualGuests = List<GuestInfo>.from(state.manualGuests)
       ..add(guest.copyWith(source: GuestSource.manual));
 
     emit(state.copyWith(manualGuests: newManualGuests));
@@ -53,17 +53,17 @@ mixin WizardGuestsActions on Cubit<InvitationState>, WizardDeps {
     // Remove from appropriate source list
     switch (guestToRemove.source) {
       case GuestSource.contacts:
-        final newContacts = List<GuestInfoModel>.from(state.contactsGuests)
+        final newContacts = List<GuestInfo>.from(state.contactsGuests)
           ..removeWhere((g) => g.normalizedPhone == phone);
         emit(state.copyWith(contactsGuests: newContacts));
         break;
       case GuestSource.excel:
-        final newExcel = List<GuestInfoModel>.from(state.excelGuests)
+        final newExcel = List<GuestInfo>.from(state.excelGuests)
           ..removeWhere((g) => g.normalizedPhone == phone);
         emit(state.copyWith(excelGuests: newExcel));
         break;
       case GuestSource.manual:
-        final newManual = List<GuestInfoModel>.from(state.manualGuests)
+        final newManual = List<GuestInfo>.from(state.manualGuests)
           ..removeWhere((g) => g.normalizedPhone == phone);
         emit(state.copyWith(manualGuests: newManual));
         break;
@@ -86,7 +86,7 @@ mixin WizardGuestsActions on Cubit<InvitationState>, WizardDeps {
   /// Merge guests from all sources and remove duplicates
   /// Priority: manual > excel > contacts
   void mergeGuests() {
-    final phoneMap = <String, GuestInfoModel>{};
+    final phoneMap = <String, GuestInfo>{};
     final duplicates = <String>{};
 
     // Add manual guests first (highest priority)
@@ -149,22 +149,22 @@ mixin WizardGuestsActions on Cubit<InvitationState>, WizardDeps {
   }
 
   /// Remove a guest by object reference (alias for removeGuestByModel)
-  void removeGuestByModel(GuestInfoModel guest) {
+  void removeGuestByModel(GuestInfo guest) {
     final phone = guest.normalizedPhone;
 
     switch (guest.source) {
       case GuestSource.contacts:
-        final newContacts = List<GuestInfoModel>.from(state.contactsGuests)
+        final newContacts = List<GuestInfo>.from(state.contactsGuests)
           ..removeWhere((g) => g.normalizedPhone == phone);
         emit(state.copyWith(contactsGuests: newContacts));
         break;
       case GuestSource.excel:
-        final newExcel = List<GuestInfoModel>.from(state.excelGuests)
+        final newExcel = List<GuestInfo>.from(state.excelGuests)
           ..removeWhere((g) => g.normalizedPhone == phone);
         emit(state.copyWith(excelGuests: newExcel));
         break;
       case GuestSource.manual:
-        final newManual = List<GuestInfoModel>.from(state.manualGuests)
+        final newManual = List<GuestInfo>.from(state.manualGuests)
           ..removeWhere((g) => g.normalizedPhone == phone);
         emit(state.copyWith(manualGuests: newManual));
         break;

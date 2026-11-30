@@ -30,7 +30,8 @@ mixin WizardDetailsActions on Cubit<InvitationState>, WizardDeps {
     );
   }
 
-  /// Saves step 1 (creating the draft first), then moves to the guests.
+  /// Saves step 1 (the draft, its details and its package), then moves to
+  /// the guests.
   Future<void> createDraftAndSaveDetails() async {
     emit(state.copyWith(isLoading: true, clearError: true));
     if (!await ensureDraft()) return;
@@ -41,6 +42,19 @@ mixin WizardDetailsActions on Cubit<InvitationState>, WizardDeps {
       if (saved.isLeft()) {
         return emit(state.copyWith(isLoading: false, errorMessage: saved.swap().getOrElse(() => throw 0).toString()));
       }
+    }
+    if (repository != null && eventId != null) {
+      final package = state.selectedPackage;
+      final picked = package == null
+          ? null
+          : await repository!.selectPackage(
+              eventId,
+              packageId: package.id,
+              custom: package.isCustom,
+              customInvitations: state.customPackageLimit,
+            );
+      final refused = picked?.fold((failure) => failure, (_) => null);
+      if (refused != null) return emit(state.copyWith(isLoading: false, errorMessage: refused.toString()));
     }
     emit(state.copyWith(isLoading: false));
     nextStep();

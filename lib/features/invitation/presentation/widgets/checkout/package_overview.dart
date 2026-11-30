@@ -84,7 +84,7 @@ class PackageLimitNotice extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final l = AppLocalizations.of(context);
-    PackageModel? suggested;
+    WizardPackage? suggested;
     for (final p in state.availablePackages) {
       if (p.id == state.suggestedPackageId) suggested = p;
     }

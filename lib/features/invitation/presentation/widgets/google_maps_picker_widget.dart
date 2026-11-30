@@ -6,11 +6,11 @@ import 'package:latlong2/latlong.dart';
 
 import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/utils/app_colors.dart';
-import '../../data/models/location_model.dart';
+import '../../domain/entities/event_location.dart';
 
 class GoogleMapsPickerWidget extends StatefulWidget {
-  final LocationModel? initialLocation;
-  final Function(LocationModel) onLocationSelected;
+  final EventLocation? initialLocation;
+  final Function(EventLocation) onLocationSelected;
   final bool restrictToGaza;
 
   const GoogleMapsPickerWidget({
@@ -130,7 +130,7 @@ class _GoogleMapsPickerWidgetState extends State<GoogleMapsPickerWidget> {
 
   void _confirmSelection() {
     if (_selectedPosition != null && _selectedAddress != null) {
-      final location = LocationModel(
+      final location = EventLocation(
         latitude: _selectedPosition!.latitude,
         longitude: _selectedPosition!.longitude,
         address: _selectedAddress!,
