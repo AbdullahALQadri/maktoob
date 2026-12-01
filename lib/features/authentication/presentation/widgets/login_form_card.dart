@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,7 +11,7 @@ import 'phone_input_card.dart';
 
 part 'forgot_password_link.dart';
 
-/// Login form card with glassmorphism effect.
+/// The sign-in form: phone or email, the password, forgot password, sign in.
 class LoginFormCard extends StatefulWidget {
   final VoidCallback? onLoginSuccess;
 
@@ -78,8 +76,7 @@ class _LoginFormCardState extends State<LoginFormCard> {
 
     // Strip known country code digits from the beginning
     // Sort by code length descending so +970 matches before +97
-    final sortedCodes = List<CountryCode>.from(CountryCode.all)
-      ..sort((a, b) => b.code.length.compareTo(a.code.length));
+    final sortedCodes = List<CountryCode>.from(CountryCode.all)..sort((a, b) => b.code.length.compareTo(a.code.length));
 
     for (final cc in sortedCodes) {
       final codeDigits = cc.code.substring(1); // e.g. "970", "972", "20"
@@ -106,10 +103,7 @@ class _LoginFormCardState extends State<LoginFormCard> {
         loginValue = _normalizePhone(loginValue);
       }
 
-      context.read<AuthCubit>().login(
-            login: loginValue,
-            password: _passwordController.text,
-          );
+      context.read<AuthCubit>().login(login: loginValue, password: _passwordController.text);
     }
   }
 
@@ -117,86 +111,67 @@ class _LoginFormCardState extends State<LoginFormCard> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          padding: EdgeInsets.all(context.dynamicWidth(0.061)),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: context.borderColor),
+    // A plain form on the page, as on the portal (no card around it).
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(
+            controller: _loginController,
+            focusNode: _loginFocusNode,
+            labelText: t.translate('auth_phone_or_email'),
+            hintText: t.translate('auth_phone_or_email_hint'),
+            prefixIcon: _isPhoneMode ? Icons.phone_outlined : Icons.person_outline_rounded,
+            keyboardType: _isPhoneMode ? TextInputType.phone : TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            onSubmitted: (_) => _passwordFocusNode.requestFocus(),
+            maxLength: _isPhoneMode ? 20 : null,
+            inputFormatters: _isPhoneMode ? [FilteringTextInputFormatter.allow(RegExp(r'[\d\+]'))] : null,
+            onChanged: _onLoginFieldChanged,
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return t.translate('auth_phone_or_email_required');
+              }
+              if (_isPhoneMode) {
+                // Count only digits for length validation (exclude +)
+                final digitCount = value.replaceAll(RegExp(r'[^\d]'), '').length;
+                if (digitCount < 7 || digitCount > 15) {
+                  return t.translate('auth_phone_invalid_length');
+                }
+              } else {
+                if (!RegExp(r'^[\w\.-]+@[\w\.-]+\.\w{2,}$').hasMatch(value)) {
+                  return t.translate('auth_email_invalid');
+                }
+              }
+              return null;
+            },
           ),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                AppTextField(
-                  controller: _loginController,
-                  focusNode: _loginFocusNode,
-                  labelText: t.translate('auth_phone_or_email'),
-                  hintText: t.translate('auth_phone_or_email_hint'),
-                  prefixIcon: _isPhoneMode
-                      ? Icons.phone_outlined
-                      : Icons.person_outline_rounded,
-                  keyboardType: _isPhoneMode
-                      ? TextInputType.phone
-                      : TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  onSubmitted: (_) => _passwordFocusNode.requestFocus(),
-                  maxLength: _isPhoneMode ? 20 : null,
-                  inputFormatters: _isPhoneMode
-                      ? [FilteringTextInputFormatter.allow(RegExp(r'[\d\+]'))]
-                      : null,
-                  onChanged: _onLoginFieldChanged,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return t.translate('auth_phone_or_email_required');
-                    }
-                    if (_isPhoneMode) {
-                      // Count only digits for length validation (exclude +)
-                      final digitCount = value.replaceAll(RegExp(r'[^\d]'), '').length;
-                      if (digitCount < 7 || digitCount > 15) {
-                        return t.translate('auth_phone_invalid_length');
-                      }
-                    } else {
-                      if (!RegExp(r'^[\w\.-]+@[\w\.-]+\.\w{2,}$').hasMatch(value)) {
-                        return t.translate('auth_email_invalid');
-                      }
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: context.dynamicHeight(0.02)),
-                AppTextField(
-                  controller: _passwordController,
-                  focusNode: _passwordFocusNode,
-                  labelText: t.translate('auth_password'),
-                  hintText: t.translate('auth_password_hint'),
-                  prefixIcon: Icons.lock_outline_rounded,
-                  isPassword: true,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _handleLogin(),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return t.translate('auth_password_required');
-                    }
-                    if (value.length < 6) {
-                      return t.translate('auth_password_min_length');
-                    }
-                    return null;
-                  },
-                ),
-                SizedBox(height: context.dynamicHeight(0.012)),
-                _ForgotPasswordLink(onSuccess: widget.onLoginSuccess),
-                SizedBox(height: context.dynamicHeight(0.025)),
-                _LoginButton(onPressed: _handleLogin),
-              ],
-            ),
+          const SizedBox(height: 16),
+          AppTextField(
+            controller: _passwordController,
+            focusNode: _passwordFocusNode,
+            labelText: t.translate('auth_password'),
+            hintText: t.translate('auth_password_hint'),
+            prefixIcon: Icons.lock_outline_rounded,
+            isPassword: true,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _handleLogin(),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return t.translate('auth_password_required');
+              }
+              if (value.length < 6) {
+                return t.translate('auth_password_min_length');
+              }
+              return null;
+            },
           ),
-        ),
+          const SizedBox(height: 4),
+          _ForgotPasswordLink(onSuccess: widget.onLoginSuccess),
+          const SizedBox(height: 16),
+          _LoginButton(onPressed: _handleLogin),
+        ],
       ),
     );
   }

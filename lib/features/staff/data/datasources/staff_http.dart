@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -5,6 +6,7 @@ import 'package:dio/dio.dart';
 import '../../../../core/api/end_points.dart';
 import '../../../../core/error/exceptions.dart';
 import 'staff_token_store.dart';
+import '../../../../core/api/request_language.dart';
 
 /// The staff mode's own HTTP client. Separate from the app's on purpose: it
 /// carries the staff token, and a refusal here never signs the client out.
@@ -14,13 +16,25 @@ class StaffHttp {
   final StaffTokenStore tokens;
   final Dio dio;
 
+  final _ended = StreamController<void>.broadcast();
+
+  /// The server refused the staff token (signed in on another phone,
+  /// password changed, account stopped): the token is already forgotten.
+  Stream<void> get sessionEnded => _ended.stream;
+
+  Future<Never> _refused([String? message]) async {
+    await tokens.clear();
+    _ended.add(null);
+    throw UnauthorizedException(message: message);
+  }
+
   static Dio _build() => Dio(
         BaseOptions(
           baseUrl: Endpoints.baseUrl,
           connectTimeout: const Duration(seconds: 15),
           receiveTimeout: const Duration(seconds: 30),
           responseType: ResponseType.json,
-          headers: {'Accept': 'application/json', 'Accept-Language': 'ar'},
+          headers: {'Accept': 'application/json'},
           // Every answer is read here, so the server's own words reach the screen.
           validateStatus: (_) => true,
         ),
@@ -48,7 +62,7 @@ class StaffHttp {
       throw NetworkException(message: e.message);
     }
     final status = response.statusCode ?? 0;
-    if (status == 401) throw const UnauthorizedException();
+    if (status == 401) await _refused();
     if (status < 200 || status >= 300) throw ServerException(code: status);
     return Uint8List.fromList(response.data ?? const []);
   }
@@ -69,7 +83,10 @@ class StaffHttp {
         path,
         queryParameters: query,
         data: body,
-        options: Options(method: method, headers: {if (token != null) 'Authorization': 'Bearer $token'}),
+        options: Options(method: method, headers: {
+          RequestLanguage.header: RequestLanguage.code,
+          if (token != null) 'Authorization': 'Bearer $token',
+        }),
       );
     } on DioException catch (e) {
       throw NetworkException(message: e.message);
@@ -80,7 +97,10 @@ class StaffHttp {
     if (status >= 200 && status < 300) return data;
 
     final message = _message(data);
-    if (status == 401) throw UnauthorizedException(message: message);
+    if (status == 401) {
+      if (signedIn) await _refused(message);
+      throw UnauthorizedException(message: message);
+    }
     if (status == 422) throw ValidationException(message: message);
     throw ServerException(message: message, code: status);
   }

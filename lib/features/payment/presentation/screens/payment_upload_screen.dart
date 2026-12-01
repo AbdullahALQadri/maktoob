@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../config/locale/l10n_context.dart';
 import '../../../../core/core.dart';
+import '../../../../core/design/window_size.dart';
 import '../../domain/entities/payment_funder.dart';
 import '../cubit/pay_currency_cubit.dart';
 import '../cubit/pay_currency_state.dart';
@@ -29,31 +31,19 @@ class PaymentUploadScreen extends StatefulWidget {
   /// extra services added after the event was paid).
   final String? endpoint;
 
-  const PaymentUploadScreen({
-    super.key,
-    this.eventId,
-    this.onComplete,
-    this.amount,
-    this.eventTitle,
-    this.endpoint,
-  });
+  const PaymentUploadScreen({super.key, this.eventId, this.onComplete, this.amount, this.eventTitle, this.endpoint});
 
   @override
   State<PaymentUploadScreen> createState() => _PaymentUploadScreenState();
 }
 
-class _PaymentUploadScreenState extends State<PaymentUploadScreen>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _fadeAnimation;
+class _PaymentUploadScreenState extends State<PaymentUploadScreen> {
   PaymentChoice? _choice;
   PaymentFunder? _funder;
 
   @override
   void initState() {
     super.initState();
-    _setupAnimations();
     context.read<PaymentCubit>().loadBankDetails();
     // The event, more invitations or extra services: each has its own quote.
     context.read<PayCurrencyCubit>().load(widget.eventId ?? '', endpoint: widget.endpoint);
@@ -65,26 +55,6 @@ class _PaymentUploadScreenState extends State<PaymentUploadScreen>
     context.read<PaymentCubit>().loadBankDetails(currency: currencies.state.currencyToSend);
   }
 
-  void _setupAnimations() {
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    );
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.elasticOut),
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
-    );
-    _animationController.forward();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
   void _handleSubmit(PaymentState state) {
     if (state is UploadSuccess) {
       widget.onComplete?.call();
@@ -93,13 +63,13 @@ class _PaymentUploadScreenState extends State<PaymentUploadScreen>
     final choice = _choice;
     if (choice == null) return;
     context.read<PaymentCubit>().uploadInvoice(
-          eventId: widget.eventId ?? '',
-          method: choice.method,
-          walletProvider: choice.wallet?.providerName,
-          endpoint: widget.endpoint,
-          currency: context.read<PayCurrencyCubit>().state.currencyToSend,
-          funder: _funder,
-        );
+      eventId: widget.eventId ?? '',
+      method: choice.method,
+      walletProvider: choice.wallet?.providerName,
+      endpoint: widget.endpoint,
+      currency: context.read<PayCurrencyCubit>().state.currencyToSend,
+      funder: _funder,
+    );
   }
 
   @override
@@ -107,60 +77,67 @@ class _PaymentUploadScreenState extends State<PaymentUploadScreen>
     return BlocListener<PaymentCubit, PaymentState>(
       listener: (context, state) {
         if (state is UploadError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message), backgroundColor: AppColors.red500),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message), backgroundColor: AppColors.red500));
         }
       },
+      // A plain page, as on the portal: the bar, then flat cards in a
+      // readable column on every width.
       child: Scaffold(
-        backgroundColor: context.overlayBg,
-        body: FadeTransition(
-          opacity: _fadeAnimation,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: Column(
-              children: [
-                const PaymentHeader(),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsetsDirectional.all(AppSpacing.lg),
-                    child: BlocBuilder<PayCurrencyCubit, PayCurrencyState>(
-                      builder: (context, pay) => BlocBuilder<PaymentCubit, PaymentState>(
-                        builder: (context, state) {
-                          final choices = PaymentChoice.available(state.bankDetails);
-                          final choice = choices.contains(_choice) ? _choice : null;
-                          final busy = state is Uploading || state is UploadSuccess;
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              if (pay.hasChoice && state is! UploadSuccess)
-                                PayCurrencyPicker(
-                                  currencies: pay.currencies!,
-                                  selectedCode: pay.selectedCode,
-                                  onChanged: busy ? null : _onCurrency,
-                                ),
-                              PaymentContent(
-                                state: state,
-                                choices: choices,
-                                choice: choice,
-                                amount: widget.amount ?? pay.currencies?.ilsTotal,
-                                currency: pay.selected,
-                                eventLabel: (widget.eventId?.isNotEmpty ?? false)
-                                    ? widget.eventId!
-                                    : (widget.eventTitle ?? ''),
-                                onChoice: (c) => setState(() => _choice = c),
-                                onSubmit: () => _handleSubmit(state),
-                                onSkip: widget.onComplete,
-                                extra: PaymentFunderFields(enabled: !busy, onChanged: (f) => _funder = f),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                    ),
-                  ),
+        backgroundColor: context.scaffoldBg,
+        appBar: AppBar(
+          backgroundColor: context.scaffoldBg,
+          surfaceTintColor: Colors.transparent,
+          title: Text(context.tr('payment_header_title')),
+        ),
+        body: Align(
+          alignment: AlignmentDirectional.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: EdgeInsetsDirectional.fromSTEB(context.pageGutter, AppSpacing.md, context.pageGutter, 0),
+              child: BlocBuilder<PayCurrencyCubit, PayCurrencyState>(
+                builder: (context, pay) => BlocBuilder<PaymentCubit, PaymentState>(
+                  builder: (context, state) {
+                    final choices = PaymentChoice.available(state.bankDetails);
+                    final choice = choices.contains(_choice) ? _choice : null;
+                    final busy = state is Uploading || state is UploadSuccess;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (state is! UploadSuccess) ...[
+                          Text(
+                            context.tr('payment_header_subtitle'),
+                            style: TextStyle(fontSize: 14, height: 1.6, color: context.textSecondary),
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                        if (pay.hasChoice && state is! UploadSuccess)
+                          PayCurrencyPicker(
+                            currencies: pay.currencies!,
+                            selectedCode: pay.selectedCode,
+                            onChanged: busy ? null : _onCurrency,
+                          ),
+                        PaymentContent(
+                          state: state,
+                          choices: choices,
+                          choice: choice,
+                          amount: widget.amount ?? pay.currencies?.ilsTotal,
+                          currency: pay.selected,
+                          eventLabel: (widget.eventId?.isNotEmpty ?? false)
+                              ? widget.eventId!
+                              : (widget.eventTitle ?? ''),
+                          onChoice: (c) => setState(() => _choice = c),
+                          onSubmit: () => _handleSubmit(state),
+                          onSkip: widget.onComplete,
+                          extra: PaymentFunderFields(enabled: !busy, onChanged: (f) => _funder = f),
+                        ),
+                      ],
+                    );
+                  },
                 ),
-              ],
+              ),
             ),
           ),
         ),

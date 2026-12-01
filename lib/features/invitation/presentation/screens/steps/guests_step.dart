@@ -37,7 +37,7 @@ class _GuestsStepState extends State<GuestsStep> {
     final added = cubit.addSavedGuests([
       for (final guest in group.guests) GuestInfo(name: guest.name, phone: guest.phone ?? ''),
     ]);
-    AppSnackBar.showSuccess(context, message: context.tr('groups_added', {'count': added}));
+    AppSnackBar.showSuccess(context, message: context.trCount('groups_added', added));
   }
 
   @override

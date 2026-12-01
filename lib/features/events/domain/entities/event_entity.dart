@@ -43,6 +43,9 @@ class EventEntity extends Equatable {
   final String id;
   final String name;
   final String type;
+
+  /// The type's English name, when the server sent one.
+  final String typeEn;
   final String date;
   final String time;
   final String venue;
@@ -102,6 +105,7 @@ class EventEntity extends Equatable {
     required this.id,
     required this.name,
     required this.type,
+    this.typeEn = '',
     required this.date,
     required this.time,
     required this.venue,
@@ -183,6 +187,7 @@ class EventEntity extends Equatable {
         id,
         name,
         type,
+        typeEn,
         date,
         time,
         venue,

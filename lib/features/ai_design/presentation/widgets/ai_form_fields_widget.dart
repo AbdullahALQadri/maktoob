@@ -131,6 +131,8 @@ class _SelectField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => DropdownButtonFormField<String>(
+    // Chosen values read like typed ones (not the bold title style).
+    style: Theme.of(context).textTheme.bodyLarge,
     initialValue: value,
     decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true),
     items: options.map((o) => DropdownMenuItem(value: o, child: Text(o))).toList(),

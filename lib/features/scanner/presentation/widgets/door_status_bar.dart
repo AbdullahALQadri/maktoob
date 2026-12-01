@@ -22,7 +22,11 @@ class DoorStatusBar extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     return BlocBuilder<DoorStatusCubit, DoorStatus>(
       builder: (context, s) {
-        final (color, icon, label) = switch (s.link) {
+        // The first download of the list: neither online nor offline yet.
+        final connecting = !s.hasPack && s.syncing;
+        final (color, icon, label) = connecting
+            ? (AppColors.primaryDark, Icons.sync, t.translate('door_link_connecting'))
+            : switch (s.link) {
           DoorLink.online => (AppColors.green600, Icons.cloud_done_outlined, t.translate('door_link_online')),
           DoorLink.hub => (AppColors.primaryDark, Icons.router_outlined, t.translate('door_link_hub')),
           DoorLink.offline => (AppColors.amber700, Icons.cloud_off_outlined, t.translate('door_link_offline')),
@@ -87,7 +91,7 @@ class DoorStatusBar extends StatelessWidget {
                   if (s.hubRunning || s.peers > 0)
                     _Fact(
                       icon: Icons.devices_other_outlined,
-                      text: t.translate('door_hub_peers').replaceAll('{count}', '${s.peers}'),
+                      text: t.translateCount('door_hub_peers', s.peers),
                     ),
                 ],
               ),
@@ -141,7 +145,7 @@ class DoorStatusBar extends StatelessWidget {
                   ),
                 ),
               ],
-              if (!s.hasPack && s.session != null) ...[
+              if (!s.hasPack && s.session != null && !connecting) ...[
                 AppSpacing.verticalSpace8,
                 Text(
                   t.translate('door_reason_no_pack'),

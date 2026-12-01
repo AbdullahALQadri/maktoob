@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,8 +24,15 @@ class StaffSessionState extends Equatable {
 
 /// Who is signed in to the staff mode on this phone.
 class StaffSessionCubit extends Cubit<StaffSessionState> {
-  StaffSessionCubit({required this.signIn, required this.restore, required this.signOut})
-      : super(const StaffSessionState());
+  StaffSessionCubit({required this.signIn, required this.restore, required this.signOut, WatchStaffSessionEndedUseCase? ended})
+      : super(const StaffSessionState()) {
+    // The server ended the sign-in: back to the sign-in screen, saying why.
+    _ended = ended?.call().listen((_) {
+      if (!isClosed && state.user != null) emit(const StaffSessionState(checking: false, error: 'staff_session_ended'));
+    });
+  }
+
+  StreamSubscription<void>? _ended;
 
   final SignInStaffUseCase signIn;
   final RestoreStaffUseCase restore;
@@ -44,6 +53,12 @@ class StaffSessionCubit extends Cubit<StaffSessionState> {
       (failure) => StaffSessionState(checking: false, error: failure.message ?? ''),
       (user) => StaffSessionState(user: user, checking: false),
     ));
+  }
+
+  @override
+  Future<void> close() async {
+    await _ended?.cancel();
+    return super.close();
   }
 
   Future<void> leave() async {

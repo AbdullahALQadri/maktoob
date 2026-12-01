@@ -40,6 +40,8 @@ extension _InstitutionFormContact on _InstitutionProfileFormScreenState {
     ),
     const SizedBox(height: AppSpacing.smd),
     DropdownButtonFormField<String>(
+      // Chosen values read like typed ones (not the bold title style).
+      style: Theme.of(context).textTheme.bodyLarge,
       // The chosen value takes the field's width and shortens, never spills.
       isExpanded: true,
       initialValue: governorates.containsKey(_governorate) ? _governorate : null,

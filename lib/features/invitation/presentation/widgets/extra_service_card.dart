@@ -30,7 +30,7 @@ class ExtraServiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.primary.withValues(alpha: 0.1)
-              : Colors.white,
+              : context.cardBg,
           borderRadius: BorderRadius.circular(context.dynamicWidth(0.04)),
           border: Border.all(
             color: isSelected ? AppColors.primary : context.borderColor,

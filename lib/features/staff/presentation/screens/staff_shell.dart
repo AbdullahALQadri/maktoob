@@ -66,6 +66,18 @@ class _StaffShellState extends State<StaffShell> {
       index: _index,
       children: [for (var i = 0; i < _tabs.length; i++) _opened.contains(i) ? _page(i) : const SizedBox.shrink()],
     );
+    // As in the app's shell: Back on another tab goes to the first one,
+    // then leaves.
+    return PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _go(0);
+      },
+      child: _scaffold(context, wide, body),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, bool wide, Widget body) {
     return Scaffold(
       backgroundColor: context.scaffoldBg,
       appBar: AppBar(

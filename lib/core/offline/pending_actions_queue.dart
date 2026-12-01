@@ -10,6 +10,7 @@ import 'package:sqflite/sqflite.dart';
 import '../api/end_points.dart';
 import '../api/offline_interceptors.dart';
 import '../utils/uuid.dart';
+import '../api/request_language.dart';
 
 /// A write made with no connection, waiting to be sent.
 class PendingAction {
@@ -190,6 +191,7 @@ class PendingActionsQueue {
         options: Options(method: a.method, headers: {
           'Accept': 'application/json',
           'Content-Type': 'application/json',
+          RequestLanguage.header: RequestLanguage.code,
           'Authorization': 'Bearer $bearer',
           IdempotencyInterceptor.header: a.idempotencyKey,
         }),

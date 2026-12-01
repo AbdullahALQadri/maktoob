@@ -161,7 +161,8 @@ class _Actions extends StatelessWidget {
         FilledButton.icon(
           onPressed: onCreate,
           style: FilledButton.styleFrom(
-            backgroundColor: context.cardBg,
+            // White on the hour's colours, in both themes (as on the web).
+            backgroundColor: AppColors.white,
             foregroundColor: mood.ink,
             minimumSize: const Size(0, 46),
             shape: shape,
@@ -175,7 +176,7 @@ class _Actions extends StatelessWidget {
             onPressed: onMyEvents,
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.white,
-              backgroundColor: context.cardBg.withValues(alpha: .1),
+              backgroundColor: AppColors.white.withValues(alpha: .1),
               side: BorderSide(color: AppColors.white.withValues(alpha: .32)),
               minimumSize: const Size(0, 46),
               shape: shape,

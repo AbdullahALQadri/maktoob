@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../core/utils/app_colors.dart';
 import '../../../../core/utils/image_sizing.dart';
 import '../../data/models/ai_image_model.dart';
 
@@ -10,12 +11,7 @@ class AiImageGrid extends StatelessWidget {
   final int? selectedId;
   final ValueChanged<AiImageModel> onSelect;
 
-  const AiImageGrid({
-    super.key,
-    required this.images,
-    this.selectedId,
-    required this.onSelect,
-  });
+  const AiImageGrid({super.key, required this.images, this.selectedId, required this.onSelect});
 
   @override
   Widget build(BuildContext context) {
@@ -32,11 +28,8 @@ class AiImageGrid extends StatelessWidget {
         crossAxisSpacing: 10,
         childAspectRatio: 0.7, // portrait 9:16-ish cards
       ),
-      itemBuilder: (context, i) => _ImageCard(
-        image:      images[i],
-        isSelected: images[i].id == selectedId,
-        onTap:      () => onSelect(images[i]),
-      ),
+      itemBuilder: (context, i) =>
+          _ImageCard(image: images[i], isSelected: images[i].id == selectedId, onTap: () => onSelect(images[i])),
     );
   }
 }
@@ -48,8 +41,8 @@ class _AiGridSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey[300]!,
-      highlightColor: Colors.grey[100]!,
+      baseColor: context.themeSurface,
+      highlightColor: context.cardBg,
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
@@ -61,10 +54,7 @@ class _AiGridSkeleton extends StatelessWidget {
           childAspectRatio: 0.7,
         ),
         itemBuilder: (_, _) => Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: BoxDecoration(color: context.cardBg, borderRadius: BorderRadius.circular(12)),
         ),
       ),
     );
@@ -76,11 +66,7 @@ class _ImageCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _ImageCard({
-    required this.image,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _ImageCard({required this.image, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -91,10 +77,7 @@ class _ImageCard extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? primary : Colors.transparent,
-            width: 3,
-          ),
+          border: Border.all(color: isSelected ? primary : Colors.transparent, width: 3),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(10),
@@ -105,9 +88,9 @@ class _ImageCard extends StatelessWidget {
                 imageUrl: ImageSizing.thumb(image.imageUrl, width: 360),
                 fit: BoxFit.cover,
                 placeholder: (_, _) => Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
-                  child: Container(color: Colors.white),
+                  baseColor: context.themeSurface,
+                  highlightColor: context.cardBg,
+                  child: Container(color: context.themeSurface),
                 ),
                 errorWidget: (_, _, _) => Container(
                   color: Colors.grey[200],
@@ -115,43 +98,35 @@ class _ImageCard extends StatelessWidget {
                 ),
               ),
               // Bottom gradient + title overlay
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: Container(
-                  padding: const EdgeInsetsDirectional.fromSTEB(8, 14, 8, 8),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withValues(alpha: 0.6),
-                        Colors.transparent,
-                      ],
+              // A design with no name of its own shows only its picture.
+              if (image.title.trim().isNotEmpty)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 14, 8, 8),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    image.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
+                    child: Text(
+                      image.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700),
                     ),
                   ),
                 ),
-              ),
               if (isSelected)
-                Positioned(
+                PositionedDirectional(
                   top: 8,
-                  right: 8,
+                  end: 8,
                   child: Container(
-                    decoration: BoxDecoration(
-                      color: primary,
-                      shape: BoxShape.circle,
-                    ),
+                    decoration: BoxDecoration(color: primary, shape: BoxShape.circle),
                     padding: const EdgeInsets.all(4),
                     child: const Icon(Icons.check, color: Colors.white, size: 16),
                   ),

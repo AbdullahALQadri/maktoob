@@ -105,7 +105,7 @@ class EventCardTile extends StatelessWidget {
   String _meta(BuildContext context) => [
     ?event.typeName(context.languageCode),
     if (event.date case final date?) context.clockTime(date),
-    context.tr('home_card_guests', {'count': event.invitations}),
+    context.trCount('home_card_guests', event.invitations),
   ].join(' · ');
 }
 

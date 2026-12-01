@@ -86,6 +86,8 @@ extension _InstitutionFormSections on _InstitutionProfileFormScreenState {
     ),
     const SizedBox(height: AppSpacing.smd),
     DropdownButtonFormField<String>(
+      // Chosen values read like typed ones (not the bold title style).
+      style: Theme.of(context).textTheme.bodyLarge,
       // The chosen value takes the field's width and shortens, never spills.
       isExpanded: true,
       initialValue: kInstitutionSectors.contains(_sector) ? _sector : null,
@@ -99,6 +101,8 @@ extension _InstitutionFormSections on _InstitutionProfileFormScreenState {
     ),
     const SizedBox(height: AppSpacing.smd),
     DropdownButtonFormField<String>(
+      // Chosen values read like typed ones (not the bold title style).
+      style: Theme.of(context).textTheme.bodyLarge,
       // The chosen value takes the field's width and shortens, never spills.
       isExpanded: true,
       key: const Key('institution_legal_form'),
@@ -179,6 +183,8 @@ extension _InstitutionFormSections on _InstitutionProfileFormScreenState {
   }) => [
     _SectionLabel(t.translate('institution_section_representative')),
     DropdownButtonFormField<String>(
+      // Chosen values read like typed ones (not the bold title style).
+      style: Theme.of(context).textTheme.bodyLarge,
       // The chosen value takes the field's width and shortens, never spills.
       isExpanded: true,
       key: const Key('institution_representative_role'),

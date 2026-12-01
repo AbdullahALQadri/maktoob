@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,6 +42,9 @@ const _request = StaffPaymentRequest(
 );
 
 class _Repo implements StaffRepository {
+  @override
+  Stream<void> get sessionEnded => const Stream.empty();
+
   final decisions = <String>[];
   bool signedIn = false;
   bool refuse = false;
@@ -137,7 +142,7 @@ const _eventJson = <String, dynamic>{
   'amount_due': '400.00',
   'amount_paid': '400.00',
   'invitations_limit': 200,
-  'package': {'id': 3, 'name_ar': 'الباقة الذهبية'},
+  'package': {'id': 3, 'name_ar': 'الباقة الذهبية', 'name_en': 'Gold'},
 };
 
 Widget _app(Widget home, Locale locale) => MaterialApp(
@@ -173,6 +178,16 @@ void main() {
     expect(request.isUpgrade, isTrue);
     expect(request.imageUrls.single, contains('r.jpg'));
     expect(StaffModels.client({'id': 1, 'name': 'x', 'is_verified': 1, 'account_type': 'institution'}).isInstitution, isTrue);
+
+    final funded = StaffModels.paymentRequest({
+      'id': 10,
+      'amount': '99.00',
+      'payer_type': 'donor',
+      'payer_name': 'Relief Fund',
+      'funding_reference': 'GR-2026-14',
+      'bank_route': null,
+    });
+    expect(funded.funder, {'payer_type': 'donor', 'payer_name': 'Relief Fund', 'funding_reference': 'GR-2026-14'});
   });
 
   test('a member sees only what the role opens; a super admin sees everything', () {
@@ -219,7 +234,12 @@ void main() {
     final event = StaffDetailModels.event(_eventJson);
     expect((event.amountDue, event.amountPaid), (400, 400));
     expect(event.invitationsLimit, 200);
-    expect(event.venueName, contains('رشاد الشوا'));
+    expect(event.venueName?.pick(arabic: true), contains('رشاد الشوا'));
+    // English readers see the English name; a name kept in one language
+    // only is shown as it is.
+    expect(event.packageName?.pick(arabic: false), 'Gold');
+    expect(event.packageName?.pick(arabic: true), 'الباقة الذهبية');
+    expect(event.typeName?.pick(arabic: false), 'مؤتمر');
     expect(event.clientId, 1);
   });
 
@@ -247,6 +267,24 @@ void main() {
     expect(find.byType(NavigationDestination), findsNWidgets(3));
     expect(find.text('Events'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  test('when the server ends the sign-in, the staff mode goes back to sign-in and says why', () async {
+    final repo = _EndingRepo();
+    final session = StaffSessionCubit(
+      signIn: SignInStaffUseCase(repo),
+      restore: RestoreStaffUseCase(repo),
+      signOut: SignOutStaffUseCase(repo),
+      ended: WatchStaffSessionEndedUseCase(repo),
+    );
+    addTearDown(session.close);
+    await session.enter('mona@maktoob.test', 'secret');
+    expect(session.state.user, isNotNull);
+
+    repo.end.add(null);
+    await Future<void>.delayed(Duration.zero);
+    expect(session.state.user, isNull);
+    expect(session.state.error, 'staff_session_ended');
   });
 
   test('the team signs in, is found again on this phone, and signs out', () async {
@@ -391,7 +429,11 @@ void main() {
             scrollable: find.byType(Scrollable).first,
           );
           expect(find.byKey(const Key('staff_event_client')), findsOneWidget);
-          await tester.scrollUntilVisible(find.textContaining('الباقة الذهبية'), 200, scrollable: find.byType(Scrollable).first);
+          await tester.scrollUntilVisible(
+            find.textContaining(locale.languageCode == 'ar' ? 'الباقة الذهبية' : 'Gold'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
           expect(tester.takeException(), isNull);
 
           await show(BlocProvider.value(value: request, child: const StaffRequestScreen()));
@@ -401,4 +443,12 @@ void main() {
       }
     }
   });
+}
+
+/// A repository whose sign-in the server can end.
+class _EndingRepo extends _Repo {
+  final end = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get sessionEnded => end.stream;
 }

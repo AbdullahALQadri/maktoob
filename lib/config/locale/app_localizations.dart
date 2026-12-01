@@ -50,6 +50,21 @@ class AppLocalizations {
     return _localizedStrings[key] ?? fallback;
   }
 
+  /// A count in words with the right plural form: `<key>_zero`, `<key>_one`, `<key>_two`,
+  /// `<key>_few` (Arabic 3-10) or `<key>_many` when the file has it, else
+  /// [key]. `{count}` and `{n}` are filled in.
+  String translateCount(String key, int count) {
+    final form = switch (count) {
+      0 => 'zero',
+      1 => 'one',
+      2 => 'two',
+      >= 3 && <= 10 => 'few',
+      _ => 'many',
+    };
+    final text = _localizedStrings['${key}_$form'] ?? translate(key);
+    return text.replaceAll('{count}', '$count').replaceAll('{n}', '$count');
+  }
+
   // خاصية لمساعدتك في التمييز بين اللغة الإنجليزية وغيرها
   bool get isEnLocale => locale.languageCode == 'en';
 }

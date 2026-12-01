@@ -102,15 +102,16 @@ class GuestInvitationSheet extends StatelessWidget {
               Center(
                 child: Container(
                   padding: const EdgeInsetsDirectional.all(AppSpacing.smd),
+                  // A QR code stays dark on white in the night theme too: scanners need it.
                   decoration: BoxDecoration(
-                    color: context.cardBg,
+                    color: AppColors.white,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                     border: Border.all(color: context.borderColor),
                   ),
                   child: QrImageView(
                     data: url,
                     size: 200,
-                    backgroundColor: context.cardBg,
+                    backgroundColor: AppColors.white,
                   ),
                 ),
               ),

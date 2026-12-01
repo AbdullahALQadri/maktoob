@@ -58,6 +58,7 @@ class StaffPaymentRequest extends Equatable {
     this.originalAmount,
     this.createdAt,
     this.imageUrls = const [],
+    this.funder = const {},
   });
 
   final int id;
@@ -87,6 +88,11 @@ class StaffPaymentRequest extends Equatable {
   /// The receipt images.
   final List<String> imageUrls;
 
+  /// Paid from abroad or by a funder: the filled fields only
+  /// (`bank_route`, `payer_type`, `payer_name`, `payer_country`,
+  /// `funding_reference`).
+  final Map<String, String> funder;
+
   bool get isPending => status == 'pending';
 
   @override
@@ -107,6 +113,7 @@ class StaffPaymentRequest extends Equatable {
         originalAmount,
         createdAt,
         imageUrls,
+        funder,
       ];
 }
 

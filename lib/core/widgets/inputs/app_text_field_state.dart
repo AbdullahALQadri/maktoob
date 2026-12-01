@@ -1,6 +1,12 @@
 part of 'app_text_field.dart';
 
 class _AppTextFieldState extends State<AppTextField> {
+  /// A phone number, an email or a web address: written left to right.
+  bool get _latin =>
+      widget.keyboardType == TextInputType.phone ||
+      widget.keyboardType == TextInputType.emailAddress ||
+      widget.keyboardType == TextInputType.url;
+
   bool _obscureText = true;
   late FocusNode _focusNode;
   bool _isFocused = false;
@@ -75,6 +81,8 @@ class _AppTextFieldState extends State<AppTextField> {
           focusNode: _focusNode,
           initialValue: widget.controller == null ? widget.initialValue : null,
           keyboardType: widget.keyboardType,
+          // Numbers and addresses read left to right in Arabic too (+970…).
+          textDirection: _latin ? TextDirection.ltr : null,
           textInputAction: widget.textInputAction,
           validator: widget.validator,
           onChanged: widget.onChanged,
@@ -99,6 +107,7 @@ class _AppTextFieldState extends State<AppTextField> {
           ),
           decoration: InputDecoration(
             hintText: widget.hintText,
+            hintTextDirection: _latin ? TextDirection.ltr : null,
             hintStyle: TextStyle(
               fontFamily: AppStrings.fontFamily,
               fontSize: context.dynamicWidth(0.04),

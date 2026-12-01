@@ -33,7 +33,14 @@ class StaffGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<StaffSessionCubit, StaffSessionState>(
+    return BlocConsumer<StaffSessionCubit, StaffSessionState>(
+      // Signed out (or the server ended it): close the staff pages opened
+      // above the gate, so the sign-in screen shows.
+      listenWhen: (before, now) => before.user != null && now.user == null,
+      listener: (context, _) {
+        final gate = ModalRoute.of(context);
+        Navigator.of(context).popUntil((route) => route == gate || route.isFirst);
+      },
       builder: (context, state) {
         if (state.checking) {
           return Scaffold(backgroundColor: context.scaffoldBg, body: const Center(child: MkSpinner()));

@@ -41,6 +41,14 @@ class SignOutStaffUseCase {
   Future<void> call() => repository.signOut();
 }
 
+class WatchStaffSessionEndedUseCase {
+  WatchStaffSessionEndedUseCase(this.repository);
+
+  final StaffRepository repository;
+
+  Stream<void> call() => repository.sessionEnded;
+}
+
 class GetStaffTodayUseCase implements UseCase<StaffToday, NoParams> {
   GetStaffTodayUseCase(this.repository);
 

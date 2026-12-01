@@ -7,7 +7,7 @@ import '../../../../core/utils/app_colors.dart';
 import '../../../../core/widgets/loading/mk_spinner.dart';
 import '../../../../injection_container.dart' as di;
 import '../../domain/usecases/staff_review_usecases.dart';
-import 'staff_pdf_handoff.dart';
+import 'staff_pdf_view.dart';
 
 /// Opens a private file of a review (an ID photo, a certificate) full
 /// screen. It is fetched when asked for; a picture is shown from memory, a
@@ -65,7 +65,7 @@ class _StaffFileViewerState extends State<StaffFileViewer> {
             : bytes == null
                 ? const MkSpinner()
                 : isPdf(bytes)
-                    ? StaffPdfHandoff(bytes: bytes, name: widget.title)
+                    ? StaffPdfView(bytes: bytes)
                     : InteractiveViewer(
                     maxScale: 6,
                     child: Image.memory(

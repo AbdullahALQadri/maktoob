@@ -27,6 +27,8 @@ class _StaffTab extends StatelessWidget {
                 ),
               ),
               DropdownButtonFormField<int?>(
+                // Chosen values read like typed ones (not the bold title style).
+                style: Theme.of(context).textTheme.bodyLarge,
                 initialValue: gateId,
                 decoration: InputDecoration(labelText: t.translate('door_gate')),
                 items: [
@@ -122,7 +124,7 @@ class _StaffTab extends StatelessWidget {
                 if (d.gateId != null) gates[d.gateId] ?? '',
                 t.translate('door_device_seen').replaceAll('{time}', DoorTexts.ago(t, d.lastSeenAt)),
                 if (d.pending > 0) t.translate('door_pending').replaceAll('{count}', '${d.pending}'),
-                t.translate('door_device_check_ins').replaceAll('{count}', '${d.checkIns}'),
+                t.translateCount('door_device_check_ins', d.checkIns),
                 if (d.revoked) t.translate('door_device_removed'),
               ].where((p) => p.isNotEmpty).join(' · '),
               actions: s.canManage && d.kind == 'paired' && !d.revoked

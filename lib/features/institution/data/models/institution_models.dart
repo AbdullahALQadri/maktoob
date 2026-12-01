@@ -52,6 +52,7 @@ class InstitutionModel extends InstitutionEntity {
     super.legalForm,
     super.registrationAuthority,
     super.registrationCountry,
+    super.registrationCountryNames,
     super.registrationDate,
     super.representativeRole,
     super.country,
@@ -119,6 +120,12 @@ class InstitutionModel extends InstitutionEntity {
       legalForm: _str(json['legal_form']),
       registrationAuthority: _str(json['registration_authority']),
       registrationCountry: _str(json['registration_country'])?.toUpperCase(),
+      registrationCountryNames: json['registration_country_names'] is Map
+          ? (
+              ar: _str((json['registration_country_names'] as Map)['ar']),
+              en: _str((json['registration_country_names'] as Map)['en']),
+            )
+          : null,
       registrationDate: _date(json['registration_date']),
       representativeRole: _str(json['representative_role']),
       country: _str(json['country'])?.toUpperCase(),

@@ -22,7 +22,7 @@ class CompanionsSection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(context.dynamicWidth(0.04)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(context.dynamicWidth(0.029)),
         border: Border.all(color: context.borderColor),
       ),

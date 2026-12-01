@@ -176,7 +176,7 @@ class _KioskScannerScreenState extends State<KioskScannerScreen> {
           ? t.translate('kiosk_welcome_guest')
           : t.translate('kiosk_welcome').replaceAll('{name}', r.name);
       lines = [
-        if (r.companions > 0) t.translate('kiosk_companions').replaceAll('{count}', '${r.companions}'),
+        if (r.companions > 0) t.translateCount('kiosk_companions', r.companions),
         // Staff near the door see why to look twice (wrong gate, declined).
         for (final w in r.warnings) DoorTexts.warning(t, w, gate: _gate),
       ];

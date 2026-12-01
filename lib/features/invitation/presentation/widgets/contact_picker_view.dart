@@ -138,7 +138,7 @@ extension _ContactPickerView on _ContactPickerWidgetState {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.cardBg,
                 border: Border.all(color: context.borderColor),
               ),
               child: PrimaryButton(

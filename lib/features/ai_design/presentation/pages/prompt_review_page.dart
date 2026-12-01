@@ -80,10 +80,6 @@ class _PromptReviewPageState extends State<PromptReviewPage> {
                 child: ImageResultPage(
                   imageId: state.imageId,
                   imageUrl: state.imageUrl,
-                  provider: state.provider,
-                  model: state.model,
-                  generationTimeMs: state.generationTimeMs,
-                  styleTitle: state.styleTitle,
                 ),
               ),
             ),
@@ -114,7 +110,7 @@ class _PromptReviewPageState extends State<PromptReviewPage> {
               title: loc?.translate('ai_review_description_title') ??
                   'مراجعة الوصف',
               onClose: () => Navigator.of(ctx).pop(),
-              onForward: () => Navigator.of(ctx).pop(),
+              onBack: () => Navigator.of(ctx).pop(),
             ),
             body: Stack(
               children: [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../config/locale/app_localizations.dart';
 import '../../../../config/locale/l10n_context.dart';
 import '../../../../core/core.dart';
 import '../cubit/staff_session_cubit.dart';
@@ -93,7 +94,9 @@ class _StaffLoginScreenState extends State<StaffLoginScreen> {
                       if (state.error != null) ...[
                         const SizedBox(height: 12),
                         Text(
-                          state.error!.isEmpty ? context.tr('staff_sign_in_failed') : context.tr(state.error!),
+                          state.error!.isEmpty
+                              ? context.tr('staff_sign_in_failed')
+                              : AppLocalizations.of(context)!.translateOr(state.error!, state.error!),
                           key: const Key('staff_error'),
                           style: const TextStyle(fontSize: 13, color: AppColors.red500),
                         ),

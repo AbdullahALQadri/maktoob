@@ -74,32 +74,21 @@ class PhoneInputCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(context.dynamicWidth(0.061)),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: context.borderColor),
-      ),
-      child: Form(
-        key: formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _PhoneField(
-              controller: phoneController,
-              selectedCountryCode: selectedCountryCode,
-              onCountryCodeChanged: onCountryCodeChanged,
-              maxLength: _getMaxPhoneLength(),
-            ),
-            SizedBox(height: context.dynamicHeight(0.03)),
-            PrimaryButton(
-              text: submitButtonText,
-              onPressed: isLoading ? null : onSubmit,
-              isLoading: isLoading,
-            ),
-          ],
-        ),
+    // Flat on the page, as on the portal.
+    return Form(
+      key: formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _PhoneField(
+            controller: phoneController,
+            selectedCountryCode: selectedCountryCode,
+            onCountryCodeChanged: onCountryCodeChanged,
+            maxLength: _getMaxPhoneLength(),
+          ),
+          SizedBox(height: context.dynamicHeight(0.03)),
+          PrimaryButton(text: submitButtonText, onPressed: isLoading ? null : onSubmit, isLoading: isLoading),
+        ],
       ),
     );
   }
@@ -127,10 +116,7 @@ class _PhoneField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          t.translate('auth_phone_number'),
-          style: AppTextStyles.labelMedium.copyWith(color: context.textTertiary),
-        ),
+        Text(t.translate('auth_phone_number'), style: AppTextStyles.labelMedium.copyWith(color: context.textTertiary)),
         SizedBox(height: context.dynamicHeight(0.007)),
         Row(
           children: [
@@ -154,10 +140,7 @@ class _PhoneField extends StatelessWidget {
                         children: [
                           Text(c.flag, style: const TextStyle(fontSize: 18)),
                           const SizedBox(width: 6),
-                          Text(
-                            c.code,
-                            style: AppTextStyles.labelMedium.copyWith(fontWeight: FontWeight.w600),
-                          ),
+                          Text(c.code, style: AppTextStyles.labelMedium.copyWith(fontWeight: FontWeight.w600)),
                         ],
                       ),
                     );
@@ -172,14 +155,8 @@ class _PhoneField extends StatelessWidget {
               child: TextFormField(
                 controller: controller,
                 keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(maxLength),
-                ],
-                style: AppTextStyles.bodyLarge.copyWith(
-                  color: context.textPrimary,
-                  fontWeight: FontWeight.w500,
-                ),
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(maxLength)],
+                style: AppTextStyles.bodyLarge.copyWith(color: context.textPrimary, fontWeight: FontWeight.w500),
                 decoration: InputDecoration(
                   hintText: t.translate('auth_phone_hint'),
                   hintStyle: AppTextStyles.bodyMedium.copyWith(color: context.iconDefault),
@@ -194,10 +171,7 @@ class _PhoneField extends StatelessWidget {
                     horizontal: context.dynamicWidth(0.04),
                     vertical: context.dynamicHeight(0.018),
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
                     borderSide: BorderSide(color: context.borderColor),

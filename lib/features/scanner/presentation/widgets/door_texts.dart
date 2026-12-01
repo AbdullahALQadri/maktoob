@@ -42,9 +42,9 @@ class DoorTexts {
     if (at == null) return t.translate('door_never');
     final d = DateTime.now().toUtc().difference(at.toUtc());
     if (d.inMinutes < 1) return t.translate('door_just_now');
-    if (d.inMinutes < 60) return t.translate('door_minutes_ago').replaceAll('{n}', '${d.inMinutes}');
-    if (d.inHours < 24) return t.translate('door_hours_ago').replaceAll('{n}', '${d.inHours}');
-    return t.translate('door_days_ago').replaceAll('{n}', '${d.inDays}');
+    if (d.inMinutes < 60) return t.translateCount('door_minutes_ago', d.inMinutes);
+    if (d.inHours < 24) return t.translateCount('door_hours_ago', d.inHours);
+    return t.translateCount('door_days_ago', d.inDays);
   }
 
   static String problem(AppLocalizations t, String code) => t.translate('door_problem_$code');

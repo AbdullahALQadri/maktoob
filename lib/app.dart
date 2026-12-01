@@ -110,7 +110,12 @@ class Maktoob extends StatelessWidget {
             darkTheme: AppTheme.darkTheme.copyWith(
               pageTransitionsTheme: ReadableWidthTransitions.theme,
             ),
-            themeMode: ThemeMode.light,
+            // The phone's choice unless the user picked one (Settings).
+            themeMode: switch (settingsState.theme) {
+              AppThemeChoice.light => ThemeMode.light,
+              AppThemeChoice.dark => ThemeMode.dark,
+              AppThemeChoice.system => ThemeMode.system,
+            },
             locale: locale,
             supportedLocales: AppLocalizationsSetup.supportedLocales,
             localizationsDelegates:

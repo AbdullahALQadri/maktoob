@@ -2,8 +2,7 @@ part of 'splash_screen.dart';
 
 /// The opening scene around the pass: the glow, the name, the captions.
 extension _SplashScene on _SplashScreenState {
-  Widget _scene(BuildContext context, double s,
-      String Function(String, String) tr) {
+  Widget _scene(BuildContext context, double s, String Function(String, String) tr) {
     final t = _c.value * _SplashScreenState._baseline;
 
     final words = _seg(4.1, 4.8, Curves.easeOutCubic);
@@ -28,10 +27,7 @@ extension _SplashScene on _SplashScreenState {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
-                  colors: [
-                    AppColors.primaryColor.withValues(alpha: 0.34),
-                    Colors.transparent,
-                  ],
+                  colors: [AppColors.primaryColor.withValues(alpha: 0.34), Colors.transparent],
                   stops: const [0.0, 0.72],
                 ),
               ),
@@ -49,10 +45,7 @@ extension _SplashScene on _SplashScreenState {
                   clipBehavior: Clip.none,
                   alignment: Alignment.center,
                   children: [
-                    CustomPaint(
-                      size: Size(s, s),
-                      painter: _BurstPainter(t),
-                    ),
+                    CustomPaint(size: Size(s, s), painter: _BurstPainter(t)),
                     ticket,
                   ],
                 ),
@@ -82,11 +75,7 @@ extension _SplashScene on _SplashScreenState {
                       opacity: tag,
                       child: Text(
                         tr('splash_tagline', 'من الدعوة إلى الباب'),
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w500,
-                          color: Color(0xFF9CD3F0),
-                        ),
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: Color(0xFF9CD3F0)),
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -108,10 +97,7 @@ extension _SplashScene on _SplashScreenState {
                               if (i > 0) const _Diamond(),
                               Text(
                                 tr(k.$1, k.$2),
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  color: Colors.white.withValues(alpha: 0.72),
-                                ),
+                                style: TextStyle(fontSize: 13.5, color: Colors.white.withValues(alpha: 0.72)),
                               ),
                             ],
                           ],
@@ -142,10 +128,7 @@ extension _SplashScene on _SplashScreenState {
         // ripples on confirmation
         IgnorePointer(
           child: Center(
-            child: CustomPaint(
-              size: Size(s, s),
-              painter: _RipplePainter(t, s * 0.61),
-            ),
+            child: CustomPaint(size: Size(s, s), painter: _RipplePainter(t, s * 0.61)),
           ),
         ),
       ],

@@ -161,7 +161,7 @@ In the wizard's guests step "From my groups" adds a group's people (those with a
 | GET | `/admin/payment-requests/{id}` | `{ request, image_urls[], currency }`. |
 | POST | `/admin/payment-requests/{id}/approve` · `/reject` | `{ notes? }` · `{ reason* }`, through `PaymentConfirmationService` as on the dashboard. |
 | GET | `/admin/clients?search=&page=` · `/admin/events?search=&page=` | Paginated (`meta.current_page / last_page`; the app loads 30 at a time with "Load more"). `per_page` is capped at 100 and an unknown `sort_by` is ignored. |
-| GET | `/admin/clients/{id}` | `{ client{…, events_count, payments_count, events[5 latest]}, institution{id,name_ar,name_en,status} \| null }` |
+| GET | `/admin/clients/{id}` | `{ client{…, events_count, payments_count, events[5 latest, each with invitations_count]}, institution{id,name_ar,name_en,status} \| null }` |
 | GET | `/admin/events/{id}` | `{ event{…, client, venue, event_type, final_ai_image, invitations_count, attending_count, not_attending_count, checked_in_count}, amount_due, amount_paid, invitations_limit, package{id,name_ar,name_en} }` (money and limits are computed) |
 
 **Identity and institution reviews** (staff mode; permissions `identity.review` / `institutions.review`, the same services as the dashboard):
@@ -851,3 +851,13 @@ Every generated image (a design background or an editor sticker) is a paid call,
 - The institution payload (`client.institution`, `GET /institution` → `data.institution`) adds `trade_name_ar, trade_name_en, display_name, legal_form, registration_authority, registration_country (ISO2), registration_date (Y-m-d), representative_role (owner|director|authorized), country (ISO2)`. `name_ar` / `name_en` are the **official** names (as on the certificate; invoices print them); the trade names are optional brand names shown on invitations.
 - `POST /institution/profile` accepts the same keys: `legal_form` ∈ `sole_proprietorship, general_partnership, limited_partnership, private_limited_company, public_limited_company, non_profit_company, association, foreign_ngo, cooperative, government, other`; `registration_date` not in the future. On an approved / suspended institution these are reviewed (held in `pending_changes`) like the other identity fields.
 - `verification` checklist keys: `name, sector, logo, legal_details, registration_document, representative_identity, authorization, declaration`. `legal_details` = legal form + registration number + registration country; `representative_identity` = the owner's own identity is verified (the app links it to the identity screen); `authorization` = `representative_role` set, plus an `authorization_letter` document when the role is `authorized`. All but `logo` are required for approval.
+
+## 2026-12-01 — times in Gaza, the app's language, institution answers
+
+- **Every event time is Gaza time with its offset**, from every endpoint (`Event::serializeDate()`): `"event_date": "2026-12-02T00:00:00+02:00"`, also in the raw `GET /events` paginator, `GET /events/{id}` and the admin API. Before, raw event rows came as UTC (`2026-12-01T22:00:00.000000Z`), so an event at midnight showed on the day before. The app reads the wall clock (`GazaTime.wallClock`).
+- **The app sends its language on every request** as `Accept-Language: ar|en|tr` (`RequestLanguage`, set by the language setting; the main API, staff mode, the door and the offline queue). The API applies it to its own messages (`SetApiLocale`, API routes only): `ar` / `en` as sent, another language (Turkish) gets English, no header stays Arabic. Web pages keep their own rule (`SetLocale`).
+- **`POST /institution/profile`, `POST /institution/documents`, `DELETE /institution/documents/{id}` answer like `GET /institution`**: `institution` (an individual's conversion request included, with its documents), `conversion_request`, `memberships`, `pending_invites` (plus `document` after an upload). Before, an individual's saved request came back with `institution: null` and the page still offered "Request conversion".
+- Institution payload: `registration_country_names` and `country_names` = `{ar, en}` beside the ISO codes (the API keeps no locale, so the app picks).
+- `GET /admin/clients/{id}`: each of the latest events carries `invitations_count`.
+- Staff mode: a 401 on a signed-in call ends the staff sign-in on the phone (token forgotten, back to the sign-in screen with "your sign-in ended"). Staff sign-in on another phone ends the previous one (`admin-app` tokens are revoked at login).
+

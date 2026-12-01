@@ -4,6 +4,15 @@ part of 'qr_scanner_screen.dart';
 extension _QrScannerActions on _QRScannerViewState {
   void _showGuestScannedDialog(CheckInGuestEntity guest, {bool manual = false}) {
     final cubit = context.read<ScannerCubit>();
+    // Picked from the list: the event-day rule first, as a scan does (a
+    // refused guest never sees "Verified").
+    final event = _door.event;
+    final blocker = manual && event != null ? DoorRules.eventBlocker(event, DateTime.now().toUtc()) : null;
+    if (blocker != null) {
+      final t = AppLocalizations.of(context)!;
+      AppSnackBar.showError(context, message: DoorTexts.reason(t, blocker, validOn: event!.validOn));
+      return;
+    }
     // Came in earlier today and the QR is still valid: let back in.
     if (guest.checkedIn && guest.canCheckIn) {
       _showReturning(guest);

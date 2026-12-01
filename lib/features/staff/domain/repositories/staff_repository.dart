@@ -15,6 +15,9 @@ abstract class StaffRepository {
   StaffResult<StaffUser?> restore();
   Future<void> signOut();
 
+  /// Fires when the server ends the sign-in (it is already forgotten).
+  Stream<void> get sessionEnded;
+
   StaffResult<StaffToday> today();
   StaffResult<List<StaffPaymentRequest>> paymentRequests({String status = 'pending'});
   StaffResult<StaffPaymentRequest> paymentRequest(int id);

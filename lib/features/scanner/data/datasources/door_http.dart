@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../core/api/end_points.dart';
 import '../../domain/entities/door_entities.dart';
+import '../../../../core/api/request_language.dart';
 
 /// Why a door call failed. The door keeps working on every one of them:
 /// [network] → decide locally; [auth] → keep the data, ask to sign in
@@ -77,6 +78,7 @@ class DoorHttp {
         options: Options(
           method: method,
           headers: {
+            RequestLanguage.header: RequestLanguage.code,
             if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
             if (body != null) 'Content-Type': 'application/json',
           },

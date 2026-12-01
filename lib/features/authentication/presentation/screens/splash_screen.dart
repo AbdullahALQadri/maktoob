@@ -33,8 +33,7 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   static const _total = Duration(milliseconds: 4600);
   static const _baseline = 5.6;
   static const _seenKey = 'splash_story_seen';
@@ -44,8 +43,7 @@ class _SplashScreenState extends State<SplashScreen>
   static const _shortFrom = 3.8;
   double _from = 0;
 
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: _total);
+  late final AnimationController _c = AnimationController(vsync: this, duration: _total);
   bool _finished = false;
   bool _started = false;
 
@@ -83,9 +81,7 @@ class _SplashScreenState extends State<SplashScreen>
   void _finish() {
     if (_finished || !mounted) return;
     _finished = true;
-    SharedPreferences.getInstance()
-        .then((p) => p.setBool(_seenKey, true))
-        .catchError((_) => false);
+    SharedPreferences.getInstance().then((p) => p.setBool(_seenKey, true)).catchError((_) => false);
     widget.onFinished();
   }
 
@@ -104,8 +100,7 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context);
-    String tr(String key, String fallback) =>
-        loc?.translate(key) ?? fallback;
+    String tr(String key, String fallback) => loc?.translate(key) ?? fallback;
 
     final width = MediaQuery.sizeOf(context).width;
     final s = math.min(216.0, width * 0.56); // pass edge
@@ -127,10 +122,7 @@ class _SplashScreenState extends State<SplashScreen>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              AnimatedBuilder(
-                animation: _c,
-                builder: (context, _) => _scene(context, s, tr),
-              ),
+              AnimatedBuilder(animation: _c, builder: (context, _) => _scene(context, s, tr)),
               PositionedDirectional(
                 top: MediaQuery.paddingOf(context).top + 14,
                 end: 18,
@@ -143,12 +135,8 @@ class _SplashScreenState extends State<SplashScreen>
                       style: TextButton.styleFrom(
                         foregroundColor: Colors.white,
                         backgroundColor: Colors.white.withValues(alpha: 0.08),
-                        shape: StadiumBorder(
-                          side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.22)),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 18, vertical: 6),
+                        shape: StadiumBorder(side: BorderSide(color: Colors.white.withValues(alpha: 0.22))),
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                       ),
                       child: Text(tr('common_skip', 'Skip')),
                     ),
@@ -164,9 +152,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Container(
                       height: 3,
                       decoration: const BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [AppColors.primaryColor, Color(0xFF9CD3F0)],
-                        ),
+                        gradient: LinearGradient(colors: [AppColors.primaryColor, Color(0xFF9CD3F0)]),
                       ),
                     ),
                   ),
@@ -202,10 +188,7 @@ class _Caption extends StatelessWidget {
         child: Text(
           text,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.white.withValues(alpha: 0.86),
-          ),
+          style: TextStyle(fontSize: 16, color: Colors.white.withValues(alpha: 0.86)),
         ),
       ),
     );
@@ -217,7 +200,7 @@ class _Diamond extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Transform.rotate(
-        angle: math.pi / 4,
-        child: Container(width: 5, height: 5, color: AppColors.primaryColor),
-      );
+    angle: math.pi / 4,
+    child: Container(width: 5, height: 5, color: AppColors.primaryColor),
+  );
 }

@@ -93,7 +93,7 @@ class _UpgradeCustomFieldState extends State<UpgradeCustomField> {
               children: [
                 Expanded(
                   child: Text(
-                    context.tr('upgrade_invitations', {'count': quote.targetLimit}),
+                    context.trCount('upgrade_invitations', quote.targetLimit),
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.textPrimary),
                   ),
                 ),

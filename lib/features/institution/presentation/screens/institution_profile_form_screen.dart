@@ -191,7 +191,7 @@ class _InstitutionProfileFormScreenState extends State<InstitutionProfileFormScr
         final busy = state is InstitutionLoaded && state.isBusy;
         return Scaffold(
           backgroundColor: context.scaffoldBg,
-          appBar: AppBar(title: Text(t.translate('institution_profile_edit'))),
+          appBar: AppBar(title: Text(t.translate(widget.initial == null ? 'institution_request_title' : 'institution_profile_edit'))),
           body: SafeArea(
             child: Form(
               key: _formKey,

@@ -6,7 +6,7 @@ import 'package:maktoob/features/ai_design/presentation/widgets/template_invitat
 
 void main() {
   group('invitationTextsFromEvent', () {
-    test('joins the name fields and formats date/time in Arabic', () {
+    test('names the couple the Arabic way and formats date/time in Arabic', () {
       final t = invitationTextsFromEvent(
         isArabic: true,
         typeFieldValues: {
@@ -19,9 +19,20 @@ void main() {
         minute: 30,
         venue: ' صالة الأندلس ',
       );
-      expect(t.names, 'أحمد و سارة');
+      // As the backend writes it (EventBrief): the و joins the next name.
+      expect(t.names, 'أحمد وسارة');
       expect(t.dateTime, '5 نوفمبر 2026 · الساعة 7:30 مساءً');
       expect(t.venue, 'صالة الأندلس');
+    });
+
+    test('the family and the hosts are not the couple', () {
+      final names = invitationHeroNames(
+        {'family_name': 'آل القادري', 'groom_name': 'أحمد', 'bride_name': 'ليلى', 'host_names': 'أبو محمد'},
+        isArabic: true,
+      );
+      expect(names, 'أحمد وليلى');
+      expect(invitationHeroNames({'graduate_name': 'سارة', 'family_name': 'x'}, isArabic: true), 'سارة');
+      expect(invitationHeroNames({'host_names': 'عائلة القادري'}, isArabic: true), 'عائلة القادري');
     });
 
     test('empty input gives empty texts', () {

@@ -96,6 +96,8 @@ class GuestListItem extends StatelessWidget {
           Flexible(
             child: Text(
               guest.phone,
+              // A number reads left to right in Arabic too (+970…).
+              textDirection: TextDirection.ltr,
               style: TextStyle(
                 fontSize: context.dynamicWidth(0.032),
                 color: context.textSecondary,

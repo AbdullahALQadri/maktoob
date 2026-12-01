@@ -48,7 +48,7 @@ class StaffClientsList extends StatelessWidget {
             context.tr(client.isInstitution ? 'staff_client_institution' : 'staff_client_individual'),
             context.tr(client.isVerified ? 'staff_client_verified' : 'staff_client_unverified'),
             if (!client.isActive) context.tr('staff_client_inactive'),
-            context.tr('staff_client_events', {'count': client.eventsCount}),
+            context.trCount('staff_client_events', client.eventsCount),
           ].join(' · '),
         ],
       ),

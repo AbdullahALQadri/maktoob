@@ -32,6 +32,9 @@ class _DetailsStepState extends State<DetailsStep> {
   /// Turns on the inline "required" messages once the host tries to go on.
   bool _showFieldErrors = false;
 
+  /// The occasion's own fields: shown when one that is required is empty.
+  final _fieldsKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -100,6 +103,12 @@ class _DetailsStepState extends State<DetailsStep> {
     if (state.isLoadingFormFields) return;
     if (state.missingRequiredFormFields.isNotEmpty) {
       setState(() => _showFieldErrors = true);
+      // The fields sit at the top: bring them into view and say why.
+      final fields = _fieldsKey.currentContext;
+      if (fields != null) {
+        Scrollable.ensureVisible(fields, duration: const Duration(milliseconds: 300), alignment: .05);
+      }
+      AppSnackBar.showError(context, message: context.tr('wizard_required_fields_missing'));
       return;
     }
     // An empty title is fine: the backend writes the suggested one.
@@ -142,6 +151,7 @@ class _DetailsStepState extends State<DetailsStep> {
             if (state.isLoadingFormFields || state.eventTypeFormFields.isNotEmpty) ...[
               const SizedBox(height: AppSpacing.md),
               EventTypeFieldsSection(
+                key: _fieldsKey,
                 typeKey: state.selectedEventType?.id,
                 fields: state.eventTypeFormFields,
                 values: state.eventTypeFormData,

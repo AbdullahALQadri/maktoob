@@ -52,7 +52,7 @@ class UpgradeOptionTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       [
-                        context.tr('upgrade_invitations', {'count': package.invitations}),
+                        context.trCount('upgrade_invitations', package.invitations),
                         if (perInvitation != null)
                           context.tr('upgrade_per_invitation', {'price': perInvitation.toStringAsFixed(2)}),
                       ].join(' · '),

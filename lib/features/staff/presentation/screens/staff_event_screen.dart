@@ -36,8 +36,8 @@ class StaffEventScreen extends StatelessWidget {
         StaffFact('staff_event_name', event.title.isEmpty ? '#${event.id}' : event.title),
         StaffFact('staff_event_status', context.tr('staff_status_${event.status}')),
         if (event.date != null) StaffFact('staff_event_date', context.eventDateLine(event.date!)),
-        StaffFact('staff_event_type', event.typeName),
-        StaffFact('staff_event_place', event.venueName),
+        StaffFact('staff_event_type', event.typeName?.pick(arabic: context.languageCode == 'ar')),
+        StaffFact('staff_event_place', event.venueName?.pick(arabic: context.languageCode == 'ar')),
         if (event.clientId != null) ...[
           StaffSectionTitle(context.tr('staff_fact_client')),
           StaffRowCard(
@@ -59,7 +59,7 @@ class StaffEventScreen extends StatelessWidget {
         StaffFact('staff_event_declined', '${event.notAttending}', ltr: true),
         StaffFact('staff_event_checked_in', '${event.checkedIn}', ltr: true),
         StaffSectionTitle(context.tr('staff_event_money')),
-        StaffFact('staff_event_package', event.packageName),
+        StaffFact('staff_event_package', event.packageName?.pick(arabic: context.languageCode == 'ar')),
         StaffFact('staff_event_paid', _money(context, event.amountPaid)),
         StaffFact('staff_event_due', _money(context, event.amountDue)),
       ],

@@ -46,7 +46,11 @@ class EventDoorTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                context.tr('event_door_inside', {'in': event.checkedIn, 'expected': event.attendees}),
+                // "3 of 40 expected are in" once guests confirmed; before any
+                // reply, just how many came in (as the portal shows it).
+                event.attendees > 0
+                    ? context.tr('event_door_inside', {'in': event.checkedIn, 'expected': event.attendees})
+                    : context.trCount('event_door_checked_in', event.checkedIn),
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: context.textPrimary),
               ),
               const SizedBox(height: 6),

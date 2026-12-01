@@ -66,10 +66,7 @@ extension _RegisterFields on _RegisterScreenState {
                 keyboardType: TextInputType.phone,
                 textInputAction: TextInputAction.next,
                 onFieldSubmitted: (_) => _emailFocusNode.requestFocus(),
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(maxLength),
-                ],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(maxLength)],
                 style: AppTextStyles.bodyMedium.copyWith(color: context.textPrimary, fontWeight: FontWeight.w500),
                 decoration: _inputDecoration(t.translate('auth_phone_hint'), Icons.phone_outlined),
                 validator: (value) => _validatePhone(value, t, country),

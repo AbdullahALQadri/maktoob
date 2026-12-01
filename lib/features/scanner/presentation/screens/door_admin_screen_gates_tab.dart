@@ -26,6 +26,8 @@ class _GatesTab extends StatelessWidget {
                 ),
               ),
               DropdownButtonFormField<String>(
+                // Chosen values read like typed ones (not the bold title style).
+                style: Theme.of(context).textTheme.bodyLarge,
                 initialValue: audience,
                 decoration: InputDecoration(labelText: t.translate('door_gate_audience')),
                 items: [

@@ -171,6 +171,10 @@ class PageHeading extends StatelessWidget {
 class PageBody extends StatelessWidget {
   const PageBody({super.key, required this.children, this.side = const [], this.gap = 16, this.bottom = 32});
 
+  /// The widest the content gets on a tablet or desktop: one column reads
+  /// best at most 720 wide, two columns at most 1200 (the page stays centred).
+  static const singleMax = 720.0, doubleMax = 1200.0;
+
   final List<Widget> children;
   final List<Widget> side;
   final double gap;
@@ -182,8 +186,15 @@ class PageBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gutter = context.pageGutter;
     final twoColumns = side.isNotEmpty && context.windowSize.atLeastExpanded;
+    return LayoutBuilder(builder: (context, box) {
+      final room = (box.maxWidth - (twoColumns ? doubleMax : singleMax)) / 2;
+      final gutter = room > context.pageGutter ? room : context.pageGutter;
+      return _list(gutter, twoColumns);
+    });
+  }
+
+  Widget _list(double gutter, bool twoColumns) {
     return ListView(
       padding: EdgeInsetsDirectional.fromSTEB(gutter, 16, gutter, bottom),
       children: twoColumns

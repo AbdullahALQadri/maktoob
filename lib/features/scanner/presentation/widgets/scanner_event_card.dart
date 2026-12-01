@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../config/locale/app_localizations.dart';
+import '../../../../config/locale/l10n_context.dart';
 import '../../../../core/core.dart';
 import '../../../events/domain/entities/event_entity.dart';
 
@@ -54,7 +55,7 @@ class _CardContent extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(context.dynamicWidth(0.04)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(context.dynamicWidth(0.04)),
         border: Border.all(color: context.borderColor),
       ),
@@ -122,7 +123,7 @@ class _HeaderRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(context.dynamicWidth(0.016)),
                 ),
                 child: Text(
-                  event.type,
+                  context.languageCode != 'ar' && event.typeEn.isNotEmpty ? event.typeEn : event.type,
                   style: TextStyle(
                     fontSize: context.dynamicWidth(0.029),
                     fontWeight: FontWeight.w600,

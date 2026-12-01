@@ -89,8 +89,9 @@ class _DoorHubScreenState extends State<DoorHubScreen> {
               Center(
                 child: Container(
                   padding: const EdgeInsetsDirectional.all(AppSpacing.md),
+                  // Dark on white in the night theme too: the other phones scan it.
                   decoration: BoxDecoration(
-                    color: context.cardBg,
+                    color: AppColors.white,
                     borderRadius: AppSpacing.borderRadiusLg,
                     border: Border.all(color: context.borderColor),
                   ),
@@ -105,7 +106,7 @@ class _DoorHubScreenState extends State<DoorHubScreen> {
               AppSpacing.verticalSpace16,
               _Line(
                 icon: Icons.devices_other_outlined,
-                text: t.translate('door_hub_peers').replaceAll('{count}', '${s.peers}'),
+                text: t.translateCount('door_hub_peers', s.peers),
                 strong: true,
               ),
               if (s.hubAddresses.isEmpty)

@@ -176,7 +176,7 @@ Future<void> init({bool pushAvailable = true}) async {
 
   //! ========== SETTINGS FEATURE ==========
   // Cubit (no data/domain layer - simple local settings)
-  sl.registerFactory(() => SettingsCubit());
+  sl.registerFactory(() => SettingsCubit(sl()));
 
   // Profile Cubit
   sl.registerFactory(

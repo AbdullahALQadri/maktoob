@@ -32,59 +32,52 @@ class _ResetPasswordFormCardState extends State<ResetPasswordFormCard> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
 
-    return Container(
-      padding: EdgeInsets.all(context.dynamicWidth(0.061)),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: context.borderColor),
-      ),
-      child: Form(
-        key: widget.formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _PasswordField(
-              controller: widget.passwordController,
-              label: t.translate('auth_new_password'),
-              hint: t.translate('auth_new_password_hint'),
-              obscure: _obscurePassword,
-              onToggle: () => setState(() => _obscurePassword = !_obscurePassword),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return t.translate('auth_password_required');
-                }
-                if (value.length < 6) {
-                  return t.translate('auth_password_min_length');
-                }
-                return null;
-              },
-            ),
-            SizedBox(height: context.dynamicHeight(0.02)),
-            _PasswordField(
-              controller: widget.confirmPasswordController,
-              label: t.translate('auth_confirm_password'),
-              hint: t.translate('auth_confirm_password_hint2'),
-              obscure: _obscureConfirmPassword,
-              onToggle: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return t.translate('auth_confirm_password_required2');
-                }
-                if (value != widget.passwordController.text) {
-                  return t.translate('auth_passwords_mismatch');
-                }
-                return null;
-              },
-            ),
-            SizedBox(height: context.dynamicHeight(0.03)),
-            PrimaryButton(
-              text: t.translate('auth_reset_password'),
-              onPressed: widget.isLoading ? null : widget.onSubmit,
-              isLoading: widget.isLoading,
-            ),
-          ],
-        ),
+    // Flat on the page, as on the portal.
+    return Form(
+      key: widget.formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _PasswordField(
+            controller: widget.passwordController,
+            label: t.translate('auth_new_password'),
+            hint: t.translate('auth_new_password_hint'),
+            obscure: _obscurePassword,
+            onToggle: () => setState(() => _obscurePassword = !_obscurePassword),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return t.translate('auth_password_required');
+              }
+              if (value.length < 6) {
+                return t.translate('auth_password_min_length');
+              }
+              return null;
+            },
+          ),
+          SizedBox(height: context.dynamicHeight(0.02)),
+          _PasswordField(
+            controller: widget.confirmPasswordController,
+            label: t.translate('auth_confirm_password'),
+            hint: t.translate('auth_confirm_password_hint2'),
+            obscure: _obscureConfirmPassword,
+            onToggle: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return t.translate('auth_confirm_password_required2');
+              }
+              if (value != widget.passwordController.text) {
+                return t.translate('auth_passwords_mismatch');
+              }
+              return null;
+            },
+          ),
+          SizedBox(height: context.dynamicHeight(0.03)),
+          PrimaryButton(
+            text: t.translate('auth_reset_password'),
+            onPressed: widget.isLoading ? null : widget.onSubmit,
+            isLoading: widget.isLoading,
+          ),
+        ],
       ),
     );
   }
@@ -112,19 +105,13 @@ class _PasswordField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: AppTextStyles.labelMedium.copyWith(color: context.textTertiary),
-        ),
+        Text(label, style: AppTextStyles.labelMedium.copyWith(color: context.textTertiary)),
         SizedBox(height: context.dynamicHeight(0.007)),
         TextFormField(
           controller: controller,
           obscureText: obscure,
           validator: validator,
-          style: AppTextStyles.bodyLarge.copyWith(
-            color: context.textPrimary,
-            fontWeight: FontWeight.w500,
-          ),
+          style: AppTextStyles.bodyLarge.copyWith(color: context.textPrimary, fontWeight: FontWeight.w500),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: AppTextStyles.bodyMedium.copyWith(color: context.iconDefault),
@@ -151,10 +138,7 @@ class _PasswordField extends StatelessWidget {
               horizontal: context.dynamicWidth(0.04),
               vertical: context.dynamicHeight(0.018),
             ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide.none,
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: context.borderColor),

@@ -8,6 +8,7 @@ import '../../../events/domain/entities/event_entity.dart';
 import '../../data/door_engine.dart';
 import '../../domain/entities/check_in_guest_entity.dart';
 import '../../domain/entities/door_entities.dart';
+import '../../domain/logic/door_rules.dart';
 import '../cubit/door_status_cubit.dart';
 import '../cubit/scanner_cubit.dart';
 import '../cubit/scanner_state.dart';

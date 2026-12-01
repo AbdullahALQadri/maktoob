@@ -74,7 +74,7 @@ class ReturningGuestDialog extends StatelessWidget {
                     ),
                   if (guest.companions > 0)
                     Text(
-                      t.translate('door_returning_party').replaceAll('{count}', '${guest.companions}'),
+                      t.translateCount('door_returning_party', guest.companions),
                       style: TextStyle(color: context.textSecondary),
                     ),
                 ],

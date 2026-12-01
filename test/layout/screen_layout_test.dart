@@ -7,11 +7,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:maktoob/core/widgets/scaffold/app_content_width.dart';
 import 'package:maktoob/config/locale/app_localizations_setup.dart';
 import 'package:maktoob/config/routes/app_routes.dart';
 import 'package:maktoob/config/themes/app_theme.dart';
@@ -19,7 +22,6 @@ import 'package:maktoob/core/api/api_consumer.dart';
 import 'package:maktoob/core/error/exceptions.dart';
 import 'package:maktoob/core/network/network_info.dart';
 import 'package:maktoob/core/services/fcm_service.dart';
-import 'package:maktoob/core/widgets/scaffold/app_content_width.dart';
 import 'package:maktoob/features/ai_design/data/repositories/ai_design_repository.dart';
 import 'package:maktoob/features/ai_design/presentation/cubit/ai_design_cubit.dart';
 import 'package:maktoob/features/ai_design/presentation/pages/ai_design_page.dart';
@@ -61,6 +63,12 @@ import 'package:maktoob/features/settings/presentation/screens/profile_screen.da
 import 'package:maktoob/features/settings/presentation/screens/settings_screen.dart';
 import 'package:maktoob/injection_container.dart' as di;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+/// The events the sweep opens: LAYOUT_EVENTS="draft,pending,active" (the
+/// recorded fixtures' own rows).
+final _events = (Platform.environment['LAYOUT_EVENTS'] ?? '25,26,27').split(',');
+final _draft = _events[0], _pending = _events[1], _active = _events[2];
 
 const _longArabic =
     'حفل زفاف عائلة الاختبار الطويل جداً للتأكد من التفاف النص في كل مكان';
@@ -136,10 +144,13 @@ class _Online implements NetworkInfo {
 }
 
 class _Viewport {
-  const _Viewport(this.name, this.size, {this.textScale = 1.0});
+  const _Viewport(this.name, this.size, {this.textScale = 1.0, this.dark = false});
   final String name;
   final Size size;
   final double textScale;
+
+  /// The navy night theme.
+  final bool dark;
 }
 
 const _viewports = [
@@ -149,15 +160,40 @@ const _viewports = [
   _Viewport('768x1024', Size(768, 1024)),
   _Viewport('1024x768', Size(1024, 768)),
   _Viewport('360x740@1.3', Size(360, 740), textScale: 1.3),
+  _Viewport('1280x800', Size(1280, 800)),
+  _Viewport('390x844 dark', Size(390, 844), dark: true),
+  _Viewport('1280x800 dark', Size(1280, 800), dark: true),
 ];
 
 typedef _Screen = Widget Function();
+
+/// Screens the app opens without a `/r/` route name (or wraps itself).
+const _inColumn = {
+  'event_details_active', 'event_details_draft', 'event_details_pending', 'notifications',
+  'payment_upload', 'wizard_new', 'wizard_draft', 'ai_design', 'prompt_review', 'image_result',
+  'terms_acceptance', 'change_password_forced',
+};
+
+final _shotKey = GlobalKey();
+
+/// Saves what the screen looks like (text is the test font's boxes; the
+/// colours and the layout are real) when LAYOUT_SHOTS names a folder.
+Future<void> _shot(WidgetTester tester, String name) async {
+  final folder = Platform.environment['LAYOUT_SHOTS'];
+  final boundary = _shotKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+  if (folder == null || boundary == null) return;
+  await tester.runAsync(() async {
+    final image = await boundary.toImage();
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (bytes != null) File('$folder/${name.replaceAll(RegExp(r'[^\w@.-]'), '_')}.png').writeAsBytesSync(bytes.buffer.asUint8List());
+  });
+}
 
 Widget _ai(Widget page) => BlocProvider(
   create: (_) => AiDesignCubit(
     repository: di.sl<AiDesignRepository>(),
     fcmService: di.sl<FcmService>(),
-    eventId: 25,
+    eventId: int.parse(_draft),
     eventTypeId: 1,
     initialEventTitle: _longArabic,
   ),
@@ -177,6 +213,9 @@ void main() {
 
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
+    // The app's setup opens the offline database (door, queued writes).
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final tmp = Directory.systemTemp.createTempSync('mk_layout');
@@ -245,11 +284,11 @@ void main() {
     'explore': () => ExploreScreen(onStartTap: () {}, onLoginTap: () {}),
     'home': () => const HomeScreen(),
     'event_details_active': () =>
-        EventDetailsScreen(eventId: '27', onBack: () {}),
+        EventDetailsScreen(eventId: _active, onBack: () {}),
     'event_details_draft': () =>
-        EventDetailsScreen(eventId: '25', onBack: () {}),
+        EventDetailsScreen(eventId: _draft, onBack: () {}),
     'event_details_pending': () =>
-        EventDetailsScreen(eventId: '26', onBack: () {}),
+        EventDetailsScreen(eventId: _pending, onBack: () {}),
     'notifications': () => BlocProvider(
       create: (_) => di.sl<NotificationsCubit>()..load(),
       child: const NotificationsScreen(),
@@ -260,17 +299,17 @@ void main() {
         BlocProvider<PaymentCubit>(create: (_) => di.sl<PaymentCubit>()),
         BlocProvider<PayCurrencyCubit>(create: (_) => di.sl<PayCurrencyCubit>()),
       ],
-      child: const PaymentUploadScreen(
-        eventId: '26',
+      child: PaymentUploadScreen(
+        eventId: _pending,
         amount: 1250,
         eventTitle: _longArabic,
       ),
     ),
     'wizard_new': () => const InvitationWizardScreen(),
-    'wizard_draft': () => const InvitationWizardScreen(draftEventId: 25),
+    'wizard_draft': () => InvitationWizardScreen(draftEventId: int.parse(_draft)),
     // Same cubits the app's routes / parent screens provide.
     'ai_design': () => _ai(
-      const AiDesignPage(eventId: 25, eventTypeId: 1, eventTitle: _longArabic),
+      AiDesignPage(eventId: int.parse(_draft), eventTypeId: 1, eventTitle: _longArabic),
     ),
     'prompt_review': () => _ai(
       const PromptReviewPage(
@@ -279,7 +318,7 @@ void main() {
       ),
     ),
     'image_result': () => _ai(
-      const ImageResultPage(imageId: 1, imageUrl: '', styleTitle: _longArabic),
+      const ImageResultPage(imageId: 1, imageUrl: ''),
     ),
     'institution': () => BlocProvider(
       create: (_) => di.sl<InstitutionCubit>()..load(),
@@ -311,7 +350,7 @@ void main() {
     'settings': () => const SettingsScreen(),
   };
 
-  Widget shell(Widget screen) => MultiBlocProvider(
+  Widget shell(Widget screen, {bool dark = false}) => MultiBlocProvider(
     providers: [
       BlocProvider<SettingsCubit>(create: (_) => di.sl<SettingsCubit>()),
       // A fresh one per screen: the app's singleton is closed with the
@@ -330,17 +369,14 @@ void main() {
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
+      theme: dark ? AppTheme.darkTheme : AppTheme.lightTheme,
       locale: const Locale('ar'),
       supportedLocales: AppLocalizationsSetup.supportedLocales,
       localizationsDelegates: AppLocalizationsSetup.localizationsDelegates,
       onGenerateRoute: AppRoutes.onGenerateRoute,
       // Same builder chain as app.dart (minus the network banner).
-      builder: (context, child) => MediaQuery.withClampedTextScaling(
-        maxScaleFactor: 1.3,
-        child: AppContentWidth(child: child!),
-      ),
-      home: screen,
+      builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
+      home: RepaintBoundary(key: _shotKey, child: screen),
     ),
   );
 
@@ -371,6 +407,8 @@ void main() {
           if (text.contains('Cannot emit new states after calling close')) {
             return;
           }
+          // LAYOUT_VERBOSE=1 prints the whole error and its stack.
+          if (Platform.environment['LAYOUT_VERBOSE'] != null) debugPrint(text);
           final where = RegExp(r'(lib/[\w/]+\.dart):(\d+)').firstMatch(text);
           final head = details.exceptionAsString().split('\n').first;
           problems.add(
@@ -379,7 +417,12 @@ void main() {
         };
         try {
           await tester.runAsync(() async {
-            await tester.pumpWidget(shell(entry.value()));
+            // As in the app: pages opened without a `/r/` route name sit in
+            // the 720 column on wide windows (ReadableWidthTransitions).
+            final page = entry.value();
+            await tester.pumpWidget(
+              shell(_inColumn.contains(entry.key) ? AppContentWidth(child: page) : page, dark: vp.dark),
+            );
             await Future<void>.delayed(const Duration(milliseconds: 400));
           });
           for (var i = 0; i < 6; i++) {
@@ -389,6 +432,7 @@ void main() {
             () => Future<void>.delayed(const Duration(milliseconds: 200)),
           );
           await tester.pump(const Duration(milliseconds: 300));
+          await _shot(tester, '${entry.key}@${vp.name}');
           final pending = tester.takeException();
           if (pending != null) {
             problems.add('exception: ${pending.toString().split('\n').first}');
@@ -404,6 +448,8 @@ void main() {
           '${unique.isEmpty ? 'OK  ' : 'FAIL'} ${entry.key} @ ${vp.name}'
           '${unique.map((p) => '\n       $p').join()}',
         );
+        // A screen that overflows or throws fails the run, not just the report.
+        expect(unique, isEmpty, reason: '${entry.key} @ ${vp.name}');
       });
     }
   }

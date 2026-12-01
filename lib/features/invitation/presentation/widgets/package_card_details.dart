@@ -12,7 +12,9 @@ extension PackageCardDetails on PackageCard {
     final l = AppLocalizations.of(context);
     return Column(
       children: [
-        ...package.features.map((feature) => Padding(
+        ...package
+            .featuresFor(arabic: l?.isEnLocale == false)
+            .map((feature) => Padding(
               padding: EdgeInsets.symmetric(vertical: context.dynamicHeight(0.005)),
               child: Row(
                 children: [

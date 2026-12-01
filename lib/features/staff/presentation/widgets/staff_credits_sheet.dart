@@ -98,6 +98,8 @@ class _CreditsSheetState extends State<_CreditsSheet> {
             if (_topUp) ...[
               _field('staff_credits_paid', _paid, number: true),
               DropdownButtonFormField<String>(
+                // Chosen values read like typed ones (not the bold title style).
+                style: Theme.of(context).textTheme.bodyLarge,
                 key: const Key('staff_credits_method'),
                 initialValue: _method,
                 isExpanded: true,

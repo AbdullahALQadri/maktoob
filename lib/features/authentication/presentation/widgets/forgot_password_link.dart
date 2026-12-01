@@ -23,6 +23,7 @@ class _ForgotPasswordLink extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
+        settings: const RouteSettings(name: '/r/forgot-password'),
         builder: (_) => ForgotPasswordScreen(
           onBack: () => Navigator.pop(context),
           onSuccess: () {

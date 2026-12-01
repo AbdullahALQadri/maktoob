@@ -132,7 +132,7 @@ class _MethodTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Material(
-      color: AppColors.white,
+      color: selected ? context.primaryWash : context.cardBg,
       borderRadius: AppSpacing.borderRadiusMd,
       child: InkWell(
         borderRadius: AppSpacing.borderRadiusMd,

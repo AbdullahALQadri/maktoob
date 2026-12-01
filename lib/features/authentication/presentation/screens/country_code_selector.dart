@@ -5,11 +5,7 @@ class _CountryCodeSelector extends StatelessWidget {
   final bool isFixed;
   final ValueChanged<String> onChanged;
 
-  const _CountryCodeSelector({
-    required this.selectedCode,
-    required this.isFixed,
-    required this.onChanged,
-  });
+  const _CountryCodeSelector({required this.selectedCode, required this.isFixed, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -31,10 +27,7 @@ class _CountryCodeSelector extends StatelessWidget {
                 children: [
                   Text(country.flag, style: const TextStyle(fontSize: 18)),
                   const SizedBox(width: 6),
-                  Text(
-                    country.code,
-                    style: AppTextStyles.labelMedium.copyWith(fontWeight: FontWeight.w600),
-                  ),
+                  Text(country.code, style: AppTextStyles.labelMedium.copyWith(fontWeight: FontWeight.w600)),
                 ],
               ),
             )
@@ -161,56 +154,13 @@ class _LegalConsentState extends State<_LegalConsent> {
   }
 }
 
-class _LoginLink extends StatelessWidget {
-  final VoidCallback? onLoginTap;
-
-  const _LoginLink({this.onLoginTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context)!;
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Text(
-          t.translate('auth_has_account'),
-          style: AppTextStyles.bodyMedium.copyWith(color: Colors.white.withValues(alpha: 0.95)),
-        ),
-        GestureDetector(
-          onTap: onLoginTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: context.borderColor),
-            ),
-            child: Text(
-              t.translate('auth_login'),
-              style: AppTextStyles.labelMedium.copyWith(
-                color: AppColors.primaryColor,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// OTP verification dialog shown after successful registration.
 class _OtpVerificationDialog extends StatefulWidget {
   final String phone;
   final VoidCallback onVerified;
   final bool signInAfterVerify;
 
-  const _OtpVerificationDialog({
-    required this.phone,
-    required this.onVerified,
-    this.signInAfterVerify = false,
-  });
+  const _OtpVerificationDialog({required this.phone, required this.onVerified, this.signInAfterVerify = false});
 
   @override
   State<_OtpVerificationDialog> createState() => _OtpVerificationDialogState();

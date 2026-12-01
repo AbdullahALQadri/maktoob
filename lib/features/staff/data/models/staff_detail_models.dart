@@ -1,5 +1,6 @@
 import '../../domain/entities/staff_detail_entities.dart';
 import 'staff_models.dart';
+import '../../../../core/utils/gaza_time.dart';
 
 /// Readers for the pages staff open from a list: a client, an occasion.
 class StaffDetailModels {
@@ -48,14 +49,17 @@ class StaffDetailModels {
       id: _int(map['id']) ?? 0,
       title: '${map['title'] ?? ''}',
       status: '${map['status'] ?? ''}',
-      date: DateTime.tryParse('${map['event_date'] ?? ''}'),
+      date: GazaTime.wallClock(map['event_date']),
       clientId: _int(client['id']) ?? _int(map['client_id']),
       clientName: _text(client['name']),
       clientPhone: _text(client['phone']),
-      typeName: _text(type['name_ar']) ?? _text(type['name_en']),
+      typeName: (ar: _text(type['name_ar']), en: _text(type['name_en'])),
       // A typed place when no listed venue was picked.
-      venueName: _text(venue['name_ar']) ?? _text(venue['name_en']) ?? _text(map['custom_venue_name_ar']),
-      packageName: _text(package['name_ar']) ?? _text(package['name_en']),
+      venueName: (
+        ar: _text(venue['name_ar']) ?? _text(map['custom_venue_name_ar']),
+        en: _text(venue['name_en']) ?? _text(map['custom_venue_name_en']),
+      ),
+      packageName: (ar: _text(package['name_ar']), en: _text(package['name_en'])),
       invitations: _int(map['invitations_count']) ?? 0,
       invitationsLimit: _int(data['invitations_limit']),
       attending: _int(map['attending_count']) ?? 0,

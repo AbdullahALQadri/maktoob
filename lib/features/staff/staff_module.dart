@@ -39,5 +39,6 @@ void registerStaffModule(GetIt sl) {
     ..registerLazySingleton(() => OpenStaffFileUseCase(sl()))
     ..registerLazySingleton(() => ChangeStaffInstitutionUseCase(sl()))
     ..registerLazySingleton(() => RevealStaffIdentityNumberUseCase(sl()))
-    ..registerFactory(() => StaffSessionCubit(signIn: sl(), restore: sl(), signOut: sl()));
+    ..registerLazySingleton(() => WatchStaffSessionEndedUseCase(sl()))
+    ..registerFactory(() => StaffSessionCubit(signIn: sl(), restore: sl(), signOut: sl(), ended: sl()));
 }

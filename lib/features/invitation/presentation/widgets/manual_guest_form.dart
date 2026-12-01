@@ -93,7 +93,7 @@ class _ManualGuestFormState extends State<ManualGuestForm> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: context.borderColor),
       ),

@@ -53,9 +53,9 @@ class EventDetailsState extends Equatable {
   int get checkedInCount => guests.where((g) => g.isCheckedIn).length;
 
   /// Invitations that haven't gone out yet (new, or a failed send).
-  int get unsentCount => guests
-      .where((g) => g.invitationStatus == 'pending' || g.invitationStatus == 'failed')
-      .length;
+  /// Guests the "Send" button would reach: never sent, or sending failed
+  /// (the same rule as each guest's row).
+  int get unsentCount => guests.where((g) => g.unsent || g.notDelivered).length;
 
   double get responseRate {
     if (event == null || event!.invitations == 0) return 0;

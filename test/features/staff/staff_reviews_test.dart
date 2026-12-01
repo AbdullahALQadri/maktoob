@@ -14,7 +14,7 @@ import 'package:maktoob/features/staff/domain/repositories/staff_reviews_reposit
 import 'package:maktoob/features/staff/domain/usecases/staff_detail_usecases.dart';
 import 'package:maktoob/features/staff/domain/usecases/staff_review_usecases.dart';
 import 'package:maktoob/features/staff/presentation/widgets/staff_institution_actions.dart';
-import 'package:maktoob/features/staff/presentation/widgets/staff_pdf_handoff.dart';
+import 'package:maktoob/features/staff/presentation/widgets/staff_pdf_view.dart';
 import 'package:maktoob/features/staff/presentation/widgets/staff_reveal_number.dart';
 import 'package:maktoob/features/staff/presentation/cubit/staff_item_cubit.dart';
 import 'package:maktoob/features/staff/presentation/screens/staff_gate.dart';
@@ -141,6 +141,9 @@ class _Reviews implements StaffReviewsRepository {
 }
 
 class _NoSession implements StaffRepository {
+  @override
+  Stream<void> get sessionEnded => const Stream.empty();
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 

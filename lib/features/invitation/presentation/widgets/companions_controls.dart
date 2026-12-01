@@ -36,8 +36,8 @@ class CompanionSwitch extends StatelessWidget {
             height: context.dynamicWidth(0.061),
             margin:
                 EdgeInsets.symmetric(horizontal: context.dynamicWidth(0.011)),
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: context.cardBg,
               shape: BoxShape.circle,
             ),
           ),

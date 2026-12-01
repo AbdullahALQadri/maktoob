@@ -39,10 +39,10 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
   void _verifyOtp() {
     if (_pinController.text.length == 6) {
       context.read<AuthCubit>().verifyOtp(
-            login: widget.phone,
-            otp: _pinController.text,
-            loginAfterVerify: widget.signInAfterVerify,
-          );
+        login: widget.phone,
+        otp: _pinController.text,
+        loginAfterVerify: widget.signInAfterVerify,
+      );
     }
   }
 
@@ -69,14 +69,42 @@ class _OtpVerificationDialogState extends State<_OtpVerificationDialog> {
 /// Static data for registration form.
 class _RegisterData {
   static const governorates = [
-    'Gaza', 'North Gaza', 'Deir al-Balah', 'Khan Younis', 'Rafah',
-    'Jerusalem', 'Ramallah and al-Bireh', 'Bethlehem', 'Hebron', 'Jericho',
-    'Nablus', 'Jenin', 'Tulkarm', 'Qalqilya', 'Salfit', 'Tubas', 'Other',
+    'Gaza',
+    'North Gaza',
+    'Deir al-Balah',
+    'Khan Younis',
+    'Rafah',
+    'Jerusalem',
+    'Ramallah and al-Bireh',
+    'Bethlehem',
+    'Hebron',
+    'Jericho',
+    'Nablus',
+    'Jenin',
+    'Tulkarm',
+    'Qalqilya',
+    'Salfit',
+    'Tubas',
+    'Other',
   ];
 
   static const governoratesAr = [
-    'غزة', 'شمال غزة', 'دير البلح', 'خان يونس', 'رفح',
-    'القدس', 'رام الله والبيرة', 'بيت لحم', 'الخليل', 'أريحا',
-    'نابلس', 'جنين', 'طولكرم', 'قلقيلية', 'سلفيت', 'طوباس', 'أخرى',
+    'غزة',
+    'شمال غزة',
+    'دير البلح',
+    'خان يونس',
+    'رفح',
+    'القدس',
+    'رام الله والبيرة',
+    'بيت لحم',
+    'الخليل',
+    'أريحا',
+    'نابلس',
+    'جنين',
+    'طولكرم',
+    'قلقيلية',
+    'سلفيت',
+    'طوباس',
+    'أخرى',
   ];
 }

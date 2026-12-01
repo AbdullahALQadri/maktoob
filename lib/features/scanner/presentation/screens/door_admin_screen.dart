@@ -100,7 +100,8 @@ class _DoorAdminView extends StatelessWidget {
           children: [
             Text(t.translate('door_code_created_desc'), style: TextStyle(color: context.textSecondary)),
             AppSpacing.verticalSpace16,
-            QrImageView(data: created.code, size: 160),
+            // Dark on white in the night theme too: the staff phone scans it.
+            QrImageView(data: created.code, size: 160, backgroundColor: AppColors.white),
             AppSpacing.verticalSpace8,
             SelectableText(
               created.code,

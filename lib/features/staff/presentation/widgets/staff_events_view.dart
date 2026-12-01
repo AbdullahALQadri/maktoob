@@ -65,7 +65,7 @@ class StaffEventRowCard extends StatelessWidget {
         [
           context.tr('staff_status_${event.status}'),
           if (event.date != null) context.eventDateLine(event.date!),
-          context.tr('upgrade_invitations', {'count': event.invitationsCount}),
+          context.trCount('upgrade_invitations', event.invitationsCount),
         ].join(' · '),
       ],
     );

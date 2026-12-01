@@ -95,6 +95,10 @@ class WizardPackage extends Equatable {
     );
   }
 
+  /// The features in the reader's language (Arabic when the package has
+  /// them, else the English list).
+  List<String> featuresFor({required bool arabic}) => arabic && featuresAr.isNotEmpty ? featuresAr : features;
+
   @override
   List<Object?> get props => [
         id,

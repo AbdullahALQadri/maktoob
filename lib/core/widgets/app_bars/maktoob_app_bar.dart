@@ -2,36 +2,38 @@ import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
 
-/// Flat white app bar used across the redesigned wizard + AI Design screens.
+/// The flat bar of the wizard and the design studio: the page's own colour
+/// (DESIGN.md: no seam between the bar and the page), a hairline under it.
 ///
-/// Layout (RTL):
-///   [leadingClose]              [title]              [trailingForward]
+///   [back or close]              [title]              [close]
 ///
-/// - [title] is shown centered in primary color.
-/// - When [showCloseButton] is true a close icon sits in the leading slot.
-/// - When [onForward] is provided a forward arrow sits in the trailing slot;
-///   otherwise the slot is empty (used by the result screen).
-/// - When [titleLeading] is provided it replaces the leading slot entirely
-///   (used by Image Result to show the "Maktoob" wordmark).
+/// - [onBack] puts a back arrow first (it points the reading way back in
+///   Arabic and in English) and moves close to the end.
+/// - Without [onBack], close comes first ([showCloseButton]).
+/// - [titleLeading] replaces the first slot (the result page's wordmark).
 class MaktoobAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
-  final Color titleColor;
+
+  /// Null: the sky ink of the theme.
+  final Color? titleColor;
   final double titleFontSize;
   final FontWeight titleFontWeight;
   final bool showCloseButton;
   final VoidCallback? onClose;
-  final VoidCallback? onForward;
+
+  /// Back one step (the wizard's previous step); null hides the arrow.
+  final VoidCallback? onBack;
   final Widget? titleLeading;
 
   const MaktoobAppBar({
     super.key,
     required this.title,
-    this.titleColor = AppColors.primary,
+    this.titleColor,
     this.titleFontSize = 18,
     this.titleFontWeight = FontWeight.w700,
     this.showCloseButton = true,
     this.onClose,
-    this.onForward,
+    this.onBack,
     this.titleLeading,
   });
 
@@ -40,17 +42,28 @@ class MaktoobAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ink = context.primaryText;
+    final close = IconButton(
+      key: const Key('app_bar_close'),
+      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+      icon: Icon(Icons.close_rounded, color: ink),
+      onPressed: onClose ?? () => Navigator.of(context).pop(),
+    );
     final Widget? leading = titleLeading ??
-        (showCloseButton
+        (onBack != null
             ? IconButton(
-                icon: const Icon(Icons.close_rounded, color: AppColors.primary),
-                onPressed: onClose ?? () => Navigator.of(context).pop(),
+                key: const Key('app_bar_back'),
+                tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                icon: Icon(Icons.arrow_back_rounded, color: ink),
+                onPressed: onBack,
               )
-            : null);
+            : showCloseButton
+                ? close
+                : null);
 
     return AppBar(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.white,
+      backgroundColor: context.scaffoldBg,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
       centerTitle: true,
       automaticallyImplyLeading: false,
@@ -58,20 +71,9 @@ class MaktoobAppBar extends StatelessWidget implements PreferredSizeWidget {
       leadingWidth: titleLeading != null ? 110 : null,
       title: Text(
         title,
-        style: TextStyle(
-          color: titleColor,
-          fontSize: titleFontSize,
-          fontWeight: titleFontWeight,
-        ),
+        style: TextStyle(color: titleColor ?? ink, fontSize: titleFontSize, fontWeight: titleFontWeight),
       ),
-      actions: [
-        if (onForward != null)
-          IconButton(
-            icon: const Icon(Icons.arrow_forward_rounded,
-                color: AppColors.primary),
-            onPressed: onForward,
-          ),
-      ],
+      actions: [if (onBack != null && showCloseButton) close],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
         child: Container(height: 1, color: context.borderColor),

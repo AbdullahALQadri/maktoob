@@ -52,6 +52,8 @@ extension _IdentityFormSections on _IdentityFormState {
   List<Widget> _documentSection(AppLocalizations t, List<IdentityOptionItem> types) => [
     _Section(t.translate('identity_section_document')),
     DropdownButtonFormField<String>(
+      // Chosen values read like typed ones (not the bold title style).
+      style: Theme.of(context).textTheme.bodyLarge,
       // The chosen value takes the field's width and shortens, never spills.
       isExpanded: true,
       key: const Key('identity_document_type'),

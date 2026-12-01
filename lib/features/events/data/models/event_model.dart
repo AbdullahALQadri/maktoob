@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../domain/entities/event_entity.dart';
 import 'event_details_info_model.dart';
 import 'event_json.dart';
+import '../../../../core/utils/gaza_time.dart';
 
 part 'event_model_output.dart';
 
@@ -13,6 +14,7 @@ class EventModel extends EventEntity {
     required super.id,
     required super.name,
     required super.type,
+    super.typeEn,
     required super.date,
     required super.time,
     required super.venue,
@@ -59,6 +61,7 @@ class EventModel extends EventEntity {
       // old keys as fallbacks for any cached/legacy payloads.
       name: json['name'] as String? ?? json['title'] as String? ?? json['title_ar'] as String? ?? json['title_en'] as String? ?? '',
       type: json['type'] as String? ?? EventJson.nameFrom(json['event_type']) ?? '',
+      typeEn: json['event_type'] is Map ? '${(json['event_type'] as Map)['name_en'] ?? ''}' : '',
       date: json['date'] as String? ?? EventJson.dateLabel(eventDate),
       time: json['time'] as String? ?? json['event_time'] as String? ?? '',
       // venue may be a plain string OR a loaded relation Map — handle both
@@ -79,7 +82,7 @@ class EventModel extends EventEntity {
       checkedIn: EventJson.countOf(json['checked_in']) ?? 0,
       status: _parseStatus(json['status'] as String? ?? 'draft'),
       eventDate: eventDate != null
-          ? (eventDate is String ? DateTime.tryParse(eventDate) : null)
+          ? GazaTime.wallClock(eventDate)
           : null,
       rsvpDeadline: json['rsvp_deadline'] != null || json['response_deadline'] != null
           ? DateTime.tryParse(json['rsvp_deadline'] as String? ?? json['response_deadline'] as String? ?? '')

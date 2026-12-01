@@ -13,6 +13,7 @@ import '../cubit/profile_cubit.dart';
 import '../widgets/widgets.dart';
 import 'pending_actions_screen.dart';
 import 'profile_screen.dart';
+import '../widgets/theme_card.dart';
 
 /// "My account": who is signed in, then everything about the account in
 /// flat cards. One column on a phone; account beside help on wide windows.
@@ -64,6 +65,8 @@ class SettingsScreen extends StatelessWidget {
           bottom: 96,
           side: [
             const LanguageCard(),
+            const SizedBox(height: 16),
+            const ThemeCard(),
             PageCard.rows(
               title: context.tr('settings_support'),
               rows: [

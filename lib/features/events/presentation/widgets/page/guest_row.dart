@@ -8,11 +8,6 @@ import '../../../domain/entities/guest_entity.dart';
 enum GuestFilter { all, attending, pending, declined, failed }
 
 extension GuestFilterOf on GuestEntity {
-  bool get notDelivered => invitationStatus == 'failed';
-
-  /// Not sent yet: name and number can still be fixed.
-  bool get unsent => sentAt == null && (invitationStatus ?? 'pending') == 'pending';
-
   bool matches(GuestFilter filter) => switch (filter) {
     GuestFilter.all => true,
     GuestFilter.failed => notDelivered,

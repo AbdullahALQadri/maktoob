@@ -84,12 +84,17 @@ class _Paper extends StatelessWidget {
             Flexible(
               child: Padding(
                 padding: const EdgeInsetsDirectional.symmetric(vertical: 4),
-                child: Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w800, height: 1.3),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final style = TextStyle(color: ink, fontSize: 11, fontWeight: FontWeight.w800, height: 1.3);
+                    return Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: style.copyWith(fontSize: _fit(title, style, box.maxWidth, Directionality.of(context))),
+                    );
+                  },
                 ),
               ),
             ),
@@ -98,5 +103,19 @@ class _Paper extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The font size at which the title's longest word fits the paper, so a
+  /// name is never cut in the middle ("القاد،").
+  static double _fit(String title, TextStyle style, double width, TextDirection direction) {
+    if (!width.isFinite || width <= 0) return style.fontSize!;
+    var widest = 0.0;
+    for (final word in title.split(RegExp(r'\s+'))) {
+      final painter = TextPainter(text: TextSpan(text: word, style: style), textDirection: direction, maxLines: 1)..layout();
+      if (painter.width > widest) widest = painter.width;
+      painter.dispose();
+    }
+    final size = style.fontSize!;
+    return widest <= width ? size : (size * width / widest).clamp(7.0, size);
   }
 }

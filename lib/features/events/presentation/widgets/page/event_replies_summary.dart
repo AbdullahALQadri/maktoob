@@ -51,7 +51,7 @@ class EventRepliesSummary extends StatelessWidget {
             Icons.check_rounded,
             AppColors.green800,
             companions > 0
-                ? context.tr('event_page_attending_with', {'count': companions})
+                ? context.trCount('event_page_attending_with', companions)
                 : context.tr('event_page_attending'),
             event.attending,
           ),
@@ -132,7 +132,7 @@ class EventJourney extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      context.tr('event_page_not_delivered', {'count': failed}),
+                      context.trCount('event_page_not_delivered', failed),
                       style: const TextStyle(fontSize: 14, color: AppColors.red500),
                     ),
                   ),

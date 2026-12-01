@@ -99,6 +99,8 @@ class TypeFieldSelect extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final hasValue = field.options.any((o) => o.value == value);
     return DropdownButtonFormField<String>(
+      // Chosen values read like typed ones (not the bold title style).
+      style: Theme.of(context).textTheme.bodyLarge,
       initialValue: hasValue ? value : null,
       isExpanded: true,
       dropdownColor: AppColors.white,

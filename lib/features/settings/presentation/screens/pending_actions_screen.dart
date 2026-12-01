@@ -141,9 +141,9 @@ class _Tile extends StatelessWidget {
         margin: const EdgeInsetsDirectional.only(bottom: AppSpacing.sm),
         padding: const EdgeInsetsDirectional.symmetric(horizontal: AppSpacing.smd, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
-          color: AppColors.white,
+          color: context.cardBg,
           borderRadius: AppSpacing.borderRadiusMd,
-          border: Border.all(color: AppColors.gray200),
+          border: Border.all(color: context.borderColor),
         ),
         child: Row(
           children: [

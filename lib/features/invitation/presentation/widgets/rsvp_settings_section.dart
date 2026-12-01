@@ -56,7 +56,7 @@ class _RsvpSettingsSectionState extends State<RsvpSettingsSection> {
       key: const Key('rsvp_settings_section'),
       padding: const EdgeInsetsDirectional.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: AppSpacing.borderRadiusMd,
         border: Border.all(color: context.borderColor),
       ),

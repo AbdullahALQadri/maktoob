@@ -63,10 +63,15 @@ class _MkSpinnerState extends State<MkSpinner>
         AppColors.primaryColor;
     return Semantics(
       label: widget.semanticsLabel,
-      child: RepaintBoundary(
-        child: AspectRatio(
-          aspectRatio: 1,
-          child: CustomPaint(painter: _MarkPainter(_c, color)),
+      // 36 px like a progress indicator unless the parent sizes it: given
+      // the whole page (a Center, a loading screen) it used to fill it.
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 36, maxHeight: 36),
+        child: RepaintBoundary(
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: CustomPaint(painter: _MarkPainter(_c, color)),
+          ),
         ),
       ),
     );

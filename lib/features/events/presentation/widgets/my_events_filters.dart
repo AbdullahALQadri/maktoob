@@ -75,9 +75,11 @@ class _Chip extends StatelessWidget {
           customBorder: const StadiumBorder(),
           onTap: onTap,
           child: Container(
+            // No `alignment`: it would stretch the chip to the whole row
+            // inside the Wrap used on wide screens. The Row centres itself
+            // in the 44 height.
             height: 44,
             padding: const EdgeInsetsDirectional.symmetric(horizontal: 14),
-            alignment: Alignment.center,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [

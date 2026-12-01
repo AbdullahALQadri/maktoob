@@ -19,27 +19,27 @@ extension _RegisterForm on _RegisterScreenState {
       // at least two words); an institution's name travels separately.
       final personName = PersonName.clean(_nameController.text);
       context.read<AuthCubit>().register(
-            name: personName,
-            email: _emailController.text.trim().isNotEmpty ? _emailController.text.trim() : null,
-            phone: phoneNumber,
-            password: _passwordController.text,
-            userType: _selectedUserType.apiValue,
-            governorate: governorateValue,
-            location: _selectedUserType == UserType.institution ? _locationController.text.trim() : null,
-            institutionFields: _selectedUserType == UserType.institution
-                ? InstitutionProfileInput(
-                    nameAr: _organizationNameController.text.trim(),
-                    sector: _selectedInstitutionFieldIndex == null
-                        ? null
-                        : kInstitutionSectors[_selectedInstitutionFieldIndex!],
-                    contactPerson: personName,
-                    representativeRole: _representativeRole,
-                    registrationNumber: _registrationController.text.trim(),
-                    declaration: _declaration,
-                  ).toFields()
-                : null,
-            logoPath: _selectedUserType == UserType.institution ? _logoPath : null,
-          );
+        name: personName,
+        email: _emailController.text.trim().isNotEmpty ? _emailController.text.trim() : null,
+        phone: phoneNumber,
+        password: _passwordController.text,
+        userType: _selectedUserType.apiValue,
+        governorate: governorateValue,
+        location: _selectedUserType == UserType.institution ? _locationController.text.trim() : null,
+        institutionFields: _selectedUserType == UserType.institution
+            ? InstitutionProfileInput(
+                nameAr: _organizationNameController.text.trim(),
+                sector: _selectedInstitutionFieldIndex == null
+                    ? null
+                    : kInstitutionSectors[_selectedInstitutionFieldIndex!],
+                contactPerson: personName,
+                representativeRole: _representativeRole,
+                registrationNumber: _registrationController.text.trim(),
+                declaration: _declaration,
+              ).toFields()
+            : null,
+        logoPath: _selectedUserType == UserType.institution ? _logoPath : null,
+      );
     }
   }
 
@@ -77,63 +77,50 @@ extension _RegisterForm on _RegisterScreenState {
   Widget _buildFormCard() {
     final t = AppLocalizations.of(context)!;
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-        child: Container(
-          padding: EdgeInsets.all(context.dynamicWidth(0.051)),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: context.borderColor),
+    // A plain form on the page, as on the portal (no card around it).
+    return Form(
+      key: _formKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          UserTypeSelector(
+            selectedType: _selectedUserType,
+            onChanged: (type) => _change(() {
+              _selectedUserType = type;
+              if (type == UserType.user) _selectedCountryCode = '+970';
+            }),
           ),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                UserTypeSelector(
-                  selectedType: _selectedUserType,
-                  onChanged: (type) => _change(() {
-                    _selectedUserType = type;
-                    if (type == UserType.user) _selectedCountryCode = '+970';
-                  }),
-                ),
-                SizedBox(height: context.dynamicHeight(0.022)),
-                // An institution: first the organisation, then the person who runs the account.
-                if (_selectedUserType == UserType.institution) ...[
-                  const InstitutionSignupIntro(),
-                  SizedBox(height: context.dynamicHeight(0.022)),
-                  SignupStepTitle(number: 1, title: t.translate('auth_inst_step_org')),
-                  SizedBox(height: context.dynamicHeight(0.016)),
-                  ..._buildInstitutionFields(t),
-                  SignupStepTitle(number: 2, title: t.translate('auth_inst_step_you')),
-                  SizedBox(height: context.dynamicHeight(0.016)),
-                ],
-                _buildNameField(t),
-                SizedBox(height: context.dynamicHeight(0.016)),
-                if (_selectedUserType == UserType.institution) ...[
-                  RepresentativeRoleField(
-                    value: _representativeRole,
-                    onChanged: (role) => _change(() => _representativeRole = role),
-                  ),
-                  SizedBox(height: context.dynamicHeight(0.016)),
-                ],
-                _buildPhoneField(t),
-                SizedBox(height: context.dynamicHeight(0.016)),
-                _buildEmailField(t),
-                SizedBox(height: context.dynamicHeight(0.016)),
-                _buildPasswordFields(t),
-                SizedBox(height: context.dynamicHeight(0.025)),
-                const _LegalConsent(),
-                SizedBox(height: context.dynamicHeight(0.015)),
-                _RegisterButton(onRegister: _handleRegister),
-                if (_selectedUserType == UserType.institution) const InstitutionReviewBanner(),
-              ],
+          const SizedBox(height: 20),
+          // An institution: first the organisation, then the person who runs the account.
+          if (_selectedUserType == UserType.institution) ...[
+            const InstitutionSignupIntro(),
+            const SizedBox(height: 20),
+            SignupStepTitle(number: 1, title: t.translate('auth_inst_step_org')),
+            const SizedBox(height: 14),
+            ..._buildInstitutionFields(t),
+            SignupStepTitle(number: 2, title: t.translate('auth_inst_step_you')),
+            const SizedBox(height: 14),
+          ],
+          _buildNameField(t),
+          const SizedBox(height: 14),
+          if (_selectedUserType == UserType.institution) ...[
+            RepresentativeRoleField(
+              value: _representativeRole,
+              onChanged: (role) => _change(() => _representativeRole = role),
             ),
-          ),
-        ),
+            const SizedBox(height: 14),
+          ],
+          _buildPhoneField(t),
+          const SizedBox(height: 14),
+          _buildEmailField(t),
+          const SizedBox(height: 14),
+          _buildPasswordFields(t),
+          const SizedBox(height: 20),
+          const _LegalConsent(),
+          const SizedBox(height: 14),
+          _RegisterButton(onRegister: _handleRegister),
+          if (_selectedUserType == UserType.institution) const InstitutionReviewBanner(),
+        ],
       ),
     );
   }

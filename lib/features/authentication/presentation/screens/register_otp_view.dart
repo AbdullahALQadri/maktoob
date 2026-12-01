@@ -9,16 +9,10 @@ extension _RegisterOtpView on _OtpVerificationDialogState {
     return BlocListener<AuthCubit, AuthState>(
       listener: (context, state) {
         if (state is AuthOtpVerified || state is AuthAuthenticated) {
-          AppSnackBar.showSuccess(
-            context,
-            message: t.translate('auth_account_verified'),
-          );
+          AppSnackBar.showSuccess(context, message: t.translate('auth_account_verified'));
           widget.onVerified();
         } else if (state is AuthOtpSent) {
-          AppSnackBar.showSuccess(
-            context,
-            message: t.translate('auth_new_code_sent'),
-          );
+          AppSnackBar.showSuccess(context, message: t.translate('auth_new_code_sent'));
         } else if (state is AuthError) {
           AppSnackBar.showError(context, message: state.message);
         }
@@ -35,10 +29,7 @@ extension _RegisterOtpView on _OtpVerificationDialogState {
               Container(
                 width: 64,
                 height: 64,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryColor.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: AppColors.primaryColor.withValues(alpha: 0.1), shape: BoxShape.circle),
                 child: Icon(Icons.sms_outlined, size: 32, color: AppColors.primaryColor),
               ),
               SizedBox(height: context.dynamicHeight(0.02)),
@@ -46,10 +37,7 @@ extension _RegisterOtpView on _OtpVerificationDialogState {
               // Title
               Text(
                 t.translate('auth_enter_code'),
-                style: AppTextStyles.titleLarge.copyWith(
-                  color: context.textPrimary,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextStyles.titleLarge.copyWith(color: context.textPrimary, fontWeight: FontWeight.bold),
               ),
               SizedBox(height: context.dynamicHeight(0.01)),
 
@@ -155,10 +143,7 @@ extension _RegisterOtpView on _OtpVerificationDialogState {
 
               // Resend section
               if (_canResend)
-                AppTextButton(
-                  text: t.translate('auth_resend_code'),
-                  onPressed: _resendOtp,
-                )
+                AppTextButton(text: t.translate('auth_resend_code'), onPressed: _resendOtp)
               else
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -166,9 +151,7 @@ extension _RegisterOtpView on _OtpVerificationDialogState {
                     Icon(Icons.timer_outlined, size: 16, color: context.iconDefault),
                     const SizedBox(width: 4),
                     Text(
-                      isArabic
-                          ? 'إعادة الإرسال بعد $_resendSeconds ثانية'
-                          : 'Resend in $_resendSeconds seconds',
+                      isArabic ? 'إعادة الإرسال بعد $_resendSeconds ثانية' : 'Resend in $_resendSeconds seconds',
                       style: AppTextStyles.caption.copyWith(color: context.textSecondary),
                     ),
                   ],

@@ -45,3 +45,5 @@ app.*.map.json
 /android/app/release
 tmpclaude*
 nul
+# The layout sweep's report (test/layout/screen_layout_test.dart)
+layout_report.txt

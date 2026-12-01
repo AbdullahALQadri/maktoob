@@ -25,7 +25,7 @@ class _PromptCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: context.borderColor),
       ),
@@ -141,7 +141,7 @@ class _SuggestionChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: isApplied
               ? AppColors.primaryColor.withValues(alpha: 0.06)
-              : Colors.white,
+              : context.cardBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: isApplied

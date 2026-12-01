@@ -42,6 +42,8 @@ class _PaymentFunderFieldsState extends State<PaymentFunderFields> {
 
   Widget _choice(String label, String? value, List<String> options, String prefix, ValueChanged<String?> onPick) {
     return DropdownButtonFormField<String?>(
+      // Chosen values read like typed ones (not the bold title style).
+      style: Theme.of(context).textTheme.bodyLarge,
       key: Key('funder_$prefix'),
       initialValue: value,
       isExpanded: true,

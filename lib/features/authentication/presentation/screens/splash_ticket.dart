@@ -12,11 +12,7 @@ extension _SplashTicket on _SplashScreenState {
     final toMark = _seg(4.0, 4.5);
     final size = s * (1 - 0.39 * collapse);
     final radius = 26 + (size / 2 - 26) * collapse;
-    final color = Color.lerp(
-      Color.lerp(Colors.white, AppColors.primaryColor, collapse),
-      Colors.white,
-      toMark,
-    )!;
+    final color = Color.lerp(Color.lerp(Colors.white, AppColors.primaryColor, collapse), Colors.white, toMark)!;
 
     final tick = _seg(3.5, 4.0, Curves.easeInOutCubic);
     final tickOp = (_seg(3.45, 3.6) * (1 - _seg(4.0, 4.25))).clamp(0.0, 1.0);
@@ -24,8 +20,7 @@ extension _SplashTicket on _SplashScreenState {
     final markOp = _seg(4.05, 4.4);
 
     final beamT = _seg(2.1, 3.05, Curves.easeInOut);
-    final beamOp =
-        (t > 2.1 && t < 3.05) ? math.min(1.0, math.min(beamT * 8, (1 - beamT) * 8)) : 0.0;
+    final beamOp = (t > 2.1 && t < 3.05) ? math.min(1.0, math.min(beamT * 8, (1 - beamT) * 8)) : 0.0;
 
     final qrBox = s * 0.78;
 
@@ -38,8 +33,7 @@ extension _SplashTicket on _SplashScreenState {
         boxShadow: [
           if (collapse > 0)
             BoxShadow(
-              color: (toMark < 0.5 ? AppColors.primaryColor : Colors.white)
-                  .withValues(alpha: 0.22 * collapse),
+              color: (toMark < 0.5 ? AppColors.primaryColor : Colors.white).withValues(alpha: 0.22 * collapse),
               spreadRadius: 10,
               blurRadius: 0,
             ),
@@ -77,16 +71,10 @@ extension _SplashTicket on _SplashScreenState {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0x003AA4DB),
-                        Color(0x613AA4DB),
-                        AppColors.primaryColor,
-                      ],
+                      colors: [Color(0x003AA4DB), Color(0x613AA4DB), AppColors.primaryColor],
                       stops: [0.1, 0.86, 1.0],
                     ),
-                    border: Border(
-                      bottom: BorderSide(color: Color(0xFF7CCBF0), width: 2),
-                    ),
+                    border: Border(bottom: BorderSide(color: Color(0xFF7CCBF0), width: 2)),
                   ),
                 ),
               ),
@@ -94,11 +82,7 @@ extension _SplashTicket on _SplashScreenState {
           if (tickOp > 0)
             Opacity(
               opacity: tickOp,
-              child: SizedBox(
-                width: 76,
-                height: 76,
-                child: CustomPaint(painter: _TickPainter(tick)),
-              ),
+              child: SizedBox(width: 76, height: 76, child: CustomPaint(painter: _TickPainter(tick))),
             ),
           if (markOp > 0)
             Opacity(
@@ -109,12 +93,7 @@ extension _SplashTicket on _SplashScreenState {
                   scale: 0.4 + 0.6 * markT,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(
-                      'assets/images/logo.png',
-                      width: 96,
-                      height: 96,
-                      fit: BoxFit.contain,
-                    ),
+                    child: Image.asset('assets/images/logo.png', width: 96, height: 96, fit: BoxFit.contain),
                   ),
                 ),
               ),

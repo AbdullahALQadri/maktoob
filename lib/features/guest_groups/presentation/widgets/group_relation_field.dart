@@ -17,6 +17,8 @@ class GroupRelationField extends StatelessWidget {
   Widget build(BuildContext context) {
     final arabic = context.languageCode == 'ar';
     return DropdownButtonFormField<int?>(
+      // Chosen values read like typed ones (not the bold title style).
+      style: Theme.of(context).textTheme.bodyLarge,
       // A relation retired by the team is shown as "none", never a crash.
       initialValue: relations.any((r) => r.id == value) ? value : null,
       isExpanded: true,

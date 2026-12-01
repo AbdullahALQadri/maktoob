@@ -45,6 +45,9 @@ class StaffRepositoryImpl implements StaffRepository {
       });
 
   @override
+  Stream<void> get sessionEnded => http.sessionEnded;
+
+  @override
   Future<void> signOut() async {
     try {
       await http.post(Endpoints.adminLogout);

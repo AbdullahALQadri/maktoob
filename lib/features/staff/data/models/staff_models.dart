@@ -1,3 +1,4 @@
+import '../../../../core/utils/gaza_time.dart';
 import '../../domain/entities/staff_entities.dart';
 
 /// Readers for the admin API answers the staff mode shows.
@@ -47,6 +48,10 @@ class StaffModels {
       originalAmount: _number(map['original_amount']),
       createdAt: DateTime.tryParse('${map['created_at'] ?? ''}'),
       imageUrls: [for (final url in imageUrls is List ? imageUrls : const []) '$url'],
+      funder: {
+        for (final key in const ['bank_route', 'payer_type', 'payer_name', 'payer_country', 'funding_reference'])
+          if (_text(map[key]) != null) key: _text(map[key])!,
+      },
     );
   }
 
@@ -69,7 +74,7 @@ class StaffModels {
       id: _int(map['id']) ?? 0,
       title: '${map['title'] ?? ''}',
       status: '${map['status'] ?? ''}',
-      date: DateTime.tryParse('${map['event_date'] ?? ''}'),
+      date: GazaTime.wallClock(map['event_date']),
       clientName: _text(_map(map['client'])['name']),
       invitationsCount: _int(map['invitations_count']) ?? 0,
     );

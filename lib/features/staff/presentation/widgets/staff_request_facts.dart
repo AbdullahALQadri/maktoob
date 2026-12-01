@@ -36,12 +36,20 @@ class StaffRequestFacts extends StatelessWidget {
         const SizedBox(height: 16),
         _Fact('staff_fact_kind', context.tr(request.isUpgrade ? 'staff_kind_upgrade' : 'staff_kind_payment')),
         if (request.isUpgrade && request.targetInvitations != null)
-          _Fact('staff_fact_target', context.tr('upgrade_invitations', {'count': request.targetInvitations!})),
+          _Fact('staff_fact_target', context.trCount('upgrade_invitations', request.targetInvitations!)),
         _Fact('staff_fact_client', request.clientName),
         _Fact('staff_fact_phone', request.clientPhone, ltr: true),
         _Fact('staff_fact_event', request.eventTitle),
         _Fact('staff_fact_method', [?method, ?request.walletProvider].join(' · ')),
         _Fact('staff_fact_notes', request.clientNotes),
+        // Who paid, when it is not the client (the receipt prints it too).
+        if (request.funder['bank_route'] != null)
+          _Fact('funder_route', context.tr('funder_route_${request.funder['bank_route']}')),
+        if (request.funder['payer_type'] != null)
+          _Fact('funder_payer', context.tr('funder_payer_${request.funder['payer_type']}')),
+        _Fact('funder_payer_name', request.funder['payer_name']),
+        _Fact('funder_payer_country', request.funder['payer_country']),
+        _Fact('funder_reference', request.funder['funding_reference'], ltr: true),
         if (!request.isPending) _Fact('staff_fact_decision', request.adminNotes),
         const SizedBox(height: 12),
         Text(

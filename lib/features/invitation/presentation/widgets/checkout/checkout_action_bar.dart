@@ -37,8 +37,8 @@ class CheckoutActionBar extends StatelessWidget {
         14,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: context.borderColor),
+        color: context.cardBg,
+        border: Border(top: BorderSide(color: context.borderColor)),
       ),
       child: SafeArea(
         top: false,

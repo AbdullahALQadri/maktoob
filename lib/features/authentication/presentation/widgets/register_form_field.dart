@@ -147,6 +147,8 @@ class RegisterDropdownField extends StatelessWidget {
         ),
         SizedBox(height: context.dynamicHeight(0.006)),
         DropdownButtonFormField<String>(
+          // Chosen values read like typed ones (not the bold title style).
+          style: Theme.of(context).textTheme.bodyLarge,
           initialValue: value,
           decoration: InputDecoration(
             hintText: hint,

@@ -53,7 +53,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
 
   /// Our own messages are translation keys; the server's are already text.
   void _say(String message, {required bool error, int count = 0}) {
-    final text = message.startsWith('event_') ? context.tr(message, {'count': count}) : message;
+    final text = message.startsWith('event_') ? context.trCount(message, count) : message;
     error ? AppSnackBar.showError(context, message: text) : AppSnackBar.showSuccess(context, message: text);
   }
 

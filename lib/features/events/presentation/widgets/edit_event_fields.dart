@@ -57,7 +57,7 @@ class EditEventTextField extends StatelessWidget {
           style: TextStyle(fontSize: context.dynamicWidth(0.04)),
           decoration: InputDecoration(
             filled: true,
-            fillColor: Colors.white,
+            fillColor: context.inputFill,
             contentPadding: EdgeInsets.symmetric(
               horizontal: context.dynamicWidth(0.035),
               vertical: context.dynamicHeight(0.015),
@@ -106,7 +106,7 @@ class EditEventDateField extends StatelessWidget {
               vertical: context.dynamicHeight(0.018),
             ),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.cardBg,
               borderRadius: BorderRadius.circular(context.dynamicWidth(0.029)),
               border: Border.all(color: context.borderColor),
             ),
@@ -142,7 +142,7 @@ class EditEventSwitchField extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: context.dynamicWidth(0.035), vertical: context.dynamicHeight(0.01)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         borderRadius: BorderRadius.circular(context.dynamicWidth(0.029)),
         border: Border.all(color: context.borderColor),
       ),

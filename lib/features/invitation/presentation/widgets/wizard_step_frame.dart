@@ -47,7 +47,7 @@ class WizardStepFrame extends StatelessWidget {
       appBar: MaktoobAppBar(
         title: context.tr('wizard_event_setup_app_bar'),
         onClose: () => Navigator.of(context).maybePop(),
-        onForward: step == InvitationStep.details ? null : cubit.previousStep,
+        onBack: step == InvitationStep.details ? null : cubit.previousStep,
       ),
       body: Column(
         children: [

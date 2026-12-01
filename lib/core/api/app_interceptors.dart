@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../utils/app_strings.dart';
+import 'request_language.dart';
 
 class AppIntercepters extends Interceptor {
   @override
@@ -10,6 +11,7 @@ class AppIntercepters extends Interceptor {
       debugPrint('REQUEST[${options.method}] => PATH: ${options.path}');
     }
     options.headers[AppStrings.contentType] = AppStrings.applicationJson;
+    options.headers[RequestLanguage.header] = RequestLanguage.code;
     super.onRequest(options, handler);
   }
 

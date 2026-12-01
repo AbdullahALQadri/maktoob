@@ -2,6 +2,14 @@ import 'package:equatable/equatable.dart';
 
 import 'staff_entities.dart';
 
+/// A name the server keeps in both languages (`name_ar` / `name_en`).
+typedef StaffName = ({String? ar, String? en});
+
+extension StaffNamePick on StaffName {
+  /// The name in the reader's language, else the other one.
+  String? pick({required bool arabic}) => arabic ? (ar ?? en) : (en ?? ar);
+}
+
 /// One page of a long list, and whether more follows.
 class StaffRows<T> extends Equatable {
   const StaffRows(this.rows, {this.hasMore = false});
@@ -115,9 +123,9 @@ class StaffEventDetail extends Equatable {
   final int? clientId;
   final String? clientName;
   final String? clientPhone;
-  final String? typeName;
-  final String? venueName;
-  final String? packageName;
+  final StaffName? typeName;
+  final StaffName? venueName;
+  final StaffName? packageName;
   final int invitations;
   final int? invitationsLimit;
   final int attending;

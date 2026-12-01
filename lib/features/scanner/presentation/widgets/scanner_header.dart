@@ -30,7 +30,7 @@ class ScannerHeader extends StatelessWidget {
     title: event.name,
     description: event.description,
     venue: event.venue,
-    when: '${event.date} | ${event.time}',
+    when: [event.date, event.time].where((part) => part.trim().isNotEmpty).join(' | '),
     onBack: onBack,
     menu: menu,
   );

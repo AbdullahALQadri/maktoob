@@ -45,10 +45,7 @@ class GuestActionsBar extends StatelessWidget {
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
-                    t.translate(event.invitationsSentAt == null
-                            ? 'event_unsent_first'
-                            : 'event_unsent_new')
-                        .replaceAll('{count}', '$unsent'),
+                    t.translateCount(event.invitationsSentAt == null ? 'event_unsent_first' : 'event_unsent_new', unsent),
                     style: AppTextStyles.bodySmall.copyWith(color: context.textPrimary),
                   ),
                 ),
@@ -110,7 +107,7 @@ class GuestActionsBar extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(t.translate('event_send_confirm_body').replaceAll('{count}', '$count')),
+              Text(t.translateCount('event_send_confirm_body', count)),
               if (channels.length > 1) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(t.translate('event_send_channel'), style: AppTextStyles.labelLarge),

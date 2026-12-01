@@ -21,13 +21,13 @@ class LoginStaffLinks extends StatelessWidget {
           TextButton.icon(
             key: const Key('login_door_staff'),
             onPressed: onDoorStaffTap,
-            icon: const Icon(Icons.qr_code_scanner, color: AppColors.white),
-            label: Text(context.tr('login_door_staff'), style: AppTextStyles.labelLarge.white),
+            icon: Icon(Icons.qr_code_scanner, color: context.textSecondary),
+            label: Text(context.tr('login_door_staff'), style: TextStyle(color: context.textSecondary)),
           ),
         TextButton(
           key: const Key('login_staff'),
           onPressed: () => Navigator.of(context, rootNavigator: true).push(StaffGate.route()),
-          child: Text(context.tr('staff_entry'), style: AppTextStyles.labelLarge.white),
+          child: Text(context.tr('staff_entry'), style: TextStyle(color: context.textSecondary)),
         ),
       ],
     );

@@ -59,7 +59,7 @@ class WizardTextField extends StatelessWidget {
           fontSize: 14,
         ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: context.inputFill,
         contentPadding: EdgeInsets.symmetric(
           horizontal: prefixIcon != null ? 14 : 16,
           vertical: 14,

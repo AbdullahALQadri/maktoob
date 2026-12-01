@@ -41,7 +41,7 @@ class GuestGroupTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    group.pending ? context.tr('groups_pending') : context.tr('groups_count', {'count': group.guestsCount}),
+                    group.pending ? context.tr('groups_pending') : context.trCount('groups_count', group.guestsCount),
                     style: TextStyle(fontSize: 12.5, color: context.textSecondary),
                   ),
                 ],

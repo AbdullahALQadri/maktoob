@@ -58,7 +58,7 @@ class EventTypeGroupGrid extends StatelessWidget {
             decoration: BoxDecoration(
               color: selected
                   ? AppColors.primaryColor.withValues(alpha: 0.08)
-                  : AppColors.white,
+                  : context.cardBg,
               borderRadius: AppSpacing.borderRadiusLg,
               border: Border.all(
                 color: selected ? AppColors.primaryColor : context.borderColor,

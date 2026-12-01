@@ -18,6 +18,13 @@ class GuestEntity extends Equatable {
   /// Delivery status of the invitation itself: pending/sent/delivered/opened/...
   final String? invitationStatus;
   final DateTime? sentAt;
+
+  /// Never sent yet (a missing delivery status counts as not sent): name
+  /// and number can still be fixed.
+  bool get unsent => sentAt == null && (invitationStatus ?? 'pending') == 'pending';
+
+  /// Sending failed: the host can send it again.
+  bool get notDelivered => invitationStatus == 'failed';
   final DateTime? openedAt;
   final DateTime? respondedAt;
   final DateTime? checkedInAt;

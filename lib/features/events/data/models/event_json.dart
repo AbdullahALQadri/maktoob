@@ -1,3 +1,5 @@
+import '../../../../core/utils/gaza_time.dart';
+
 /// Readers for the event payloads, which differ between endpoints (relation
 /// maps or plain strings, ints or numeric strings, counts or lists).
 abstract final class EventJson {
@@ -62,7 +64,8 @@ abstract final class EventJson {
     if (eventDate == null) return '';
     if (eventDate is String) {
       try {
-        final date = DateTime.parse(eventDate);
+        // The day in Gaza, as the host set it (see GazaTime).
+        final date = GazaTime.wallClock(eventDate) ?? DateTime.parse(eventDate);
         final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
         return '${months[date.month - 1]} ${date.day}, ${date.year}';
       } catch (_) {

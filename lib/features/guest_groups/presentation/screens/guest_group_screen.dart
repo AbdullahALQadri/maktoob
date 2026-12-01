@@ -81,7 +81,7 @@ class GuestGroupScreen extends StatelessWidget {
       listener: (context, state) {
         if (state.deleted) return Navigator.of(context).pop();
         if (state.imported != null) {
-          return AppSnackBar.showSuccess(context, message: context.tr('groups_imported', {'count': state.imported!}));
+          return AppSnackBar.showSuccess(context, message: context.trCount('groups_imported', state.imported!));
         }
         AppSnackBar.showError(context, message: context.tr(state.message!));
       },

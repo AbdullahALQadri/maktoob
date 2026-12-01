@@ -18,12 +18,7 @@ class _SplashQrPainter extends CustomPainter {
         }
         if (rnd.nextInt(100) >= 48) continue;
         final d = math.sqrt(math.pow(x - 10, 2) + math.pow(y - 10, 2));
-        out.add(_Cell(
-          x,
-          y,
-          0.35 + d * 0.042 + rnd.nextInt(13) / 100,
-          math.max(0.0, (14.5 - d) * 0.02),
-        ));
+        out.add(_Cell(x, y, 0.35 + d * 0.042 + rnd.nextInt(13) / 100, math.max(0.0, (14.5 - d) * 0.02)));
       }
     }
     return out;
@@ -45,10 +40,7 @@ class _SplashQrPainter extends CustomPainter {
     void cell(double x, double y, double sc) {
       if (sc <= 0.01) return;
       final c = Offset((x + 0.5) * u, (y + 0.5) * u);
-      canvas.drawRect(
-        Rect.fromCenter(center: c, width: u * sc, height: u * sc),
-        p,
-      );
+      canvas.drawRect(Rect.fromCenter(center: c, width: u * sc, height: u * sc), p);
     }
 
     for (final c in _cells) {
@@ -58,7 +50,7 @@ class _SplashQrPainter extends CustomPainter {
     for (final o in const [
       [0, 0],
       [14, 0],
-      [0, 14]
+      [0, 14],
     ]) {
       final sc = _scale(0.08, 0.1, 0.7);
       if (sc <= 0.01) continue;
@@ -165,9 +157,7 @@ class _BurstPainter extends CustomPainter {
       canvas.rotate(math.pi / 4);
       canvas.drawRect(
         Rect.fromCenter(center: Offset.zero, width: sz, height: sz),
-        Paint()
-          ..color = (i % 3 == 0 ? Colors.white : const Color(0xFF7CCBF0))
-              .withValues(alpha: 1 - k),
+        Paint()..color = (i % 3 == 0 ? Colors.white : const Color(0xFF7CCBF0)).withValues(alpha: 1 - k),
       );
       canvas.restore();
     }

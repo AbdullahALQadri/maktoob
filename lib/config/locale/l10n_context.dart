@@ -11,5 +11,9 @@ extension L10nContext on BuildContext {
     return text;
   }
 
+  /// A count in words with the right plural form (see
+  /// [AppLocalizations.translateCount]).
+  String trCount(String key, int count) => AppLocalizations.of(this)?.translateCount(key, count) ?? key;
+
   String get languageCode => Localizations.localeOf(this).languageCode;
 }

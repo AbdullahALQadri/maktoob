@@ -14,48 +14,24 @@ class ForgotPasswordScreen extends StatefulWidget {
   final VoidCallback? onBack;
   final VoidCallback? onSuccess;
 
-  const ForgotPasswordScreen({
-    super.key,
-    this.onBack,
-    this.onSuccess,
-  });
+  const ForgotPasswordScreen({super.key, this.onBack, this.onSuccess});
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
-    with SingleTickerProviderStateMixin {
+class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _phoneController = TextEditingController();
   String _selectedCountryCode = '+970';
 
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.1),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOut),
-    );
-    _animationController.forward();
   }
 
   @override
   void dispose() {
-    _animationController.dispose();
     _phoneController.dispose();
     super.dispose();
   }
@@ -79,6 +55,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
+        settings: const RouteSettings(name: '/r/forgot-password-code'),
         builder: (_) => ForgotPasswordOtpScreen(
           phone: fullPhone,
           onBack: () => Navigator.pop(context),
@@ -86,13 +63,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
+                settings: const RouteSettings(name: '/r/reset-password'),
                 builder: (_) => ResetPasswordScreen(
                   phone: fullPhone,
                   code: code,
                   onBack: () => Navigator.pop(context),
                   onSuccess: () {
-                    Navigator.of(context)
-                        .popUntil((route) => route.isFirst);
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                     widget.onSuccess?.call();
                   },
                 ),
@@ -116,79 +93,23 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           AppSnackBar.showError(context, message: state.message);
         }
       },
-      child: Scaffold(
-        body: AuthGradientBackground(
-          child: Stack(
-            children: [
-              const AuthDecorativePattern(),
-              SafeArea(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: MediaQuery.of(context).size.height -
-                          MediaQuery.of(context).padding.top -
-                          MediaQuery.of(context).padding.bottom,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: context.dynamicWidth(0.061)),
-                      child: FadeTransition(
-                        opacity: _fadeAnimation,
-                        child: SlideTransition(
-                          position: _slideAnimation,
-                          child: Column(
-                            children: [
-                              SizedBox(height: context.dynamicHeight(0.02)),
-                              AuthBackHeader(
-                                title: t.translate(
-                                    'auth_forgot_password_title'),
-                                onBack: widget.onBack ??
-                                    () => Navigator.pop(context),
-                              ),
-                              SizedBox(height: context.dynamicHeight(0.06)),
-                              const AuthScreenIcon(
-                                  icon: Icons.lock_reset_rounded),
-                              SizedBox(height: context.dynamicHeight(0.03)),
-                              AuthTitleSection(
-                                title: t.translate(
-                                    'auth_reset_password_title'),
-                                subtitle: t.translate(
-                                    'auth_reset_password_subtitle'),
-                              ),
-                              SizedBox(
-                                  height: context.dynamicHeight(0.039)),
-                              BlocBuilder<AuthCubit, AuthState>(
-                                builder: (context, state) {
-                                  return PhoneInputCard(
-                                    formKey: _formKey,
-                                    phoneController: _phoneController,
-                                    selectedCountryCode:
-                                        _selectedCountryCode,
-                                    onCountryCodeChanged: (code) {
-                                      setState(() =>
-                                          _selectedCountryCode = code);
-                                    },
-                                    isLoading: state is AuthLoading,
-                                    onSubmit: _handleSendOtp,
-                                    submitButtonText:
-                                        t.translate('auth_send_code'),
-                                  );
-                                },
-                              ),
-                              SizedBox(
-                                  height: context.dynamicHeight(0.039)),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+      child: AuthFrame(
+        title: t.translate('auth_reset_password_title'),
+        subtitle: t.translate('auth_reset_password_subtitle'),
+        onBack: widget.onBack ?? () => Navigator.pop(context),
+        children: [
+          BlocBuilder<AuthCubit, AuthState>(
+            builder: (context, state) => PhoneInputCard(
+              formKey: _formKey,
+              phoneController: _phoneController,
+              selectedCountryCode: _selectedCountryCode,
+              onCountryCodeChanged: (code) => setState(() => _selectedCountryCode = code),
+              isLoading: state is AuthLoading,
+              onSubmit: _handleSendOtp,
+              submitButtonText: t.translate('auth_send_code'),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

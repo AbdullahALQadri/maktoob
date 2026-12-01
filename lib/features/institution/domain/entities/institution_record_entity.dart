@@ -36,6 +36,9 @@ class InstitutionEntity extends Equatable {
   /// ISO 3166 alpha-2.
   final String? registrationCountry;
 
+  /// Its name in Arabic and English, for showing.
+  final ({String? ar, String? en})? registrationCountryNames;
+
   /// Y-m-d.
   final String? registrationDate;
 
@@ -74,6 +77,7 @@ class InstitutionEntity extends Equatable {
     this.legalForm,
     this.registrationAuthority,
     this.registrationCountry,
+    this.registrationCountryNames,
     this.registrationDate,
     this.representativeRole,
     this.country,
@@ -137,6 +141,7 @@ class InstitutionEntity extends Equatable {
         legalForm,
         registrationAuthority,
         registrationCountry,
+        registrationCountryNames,
         registrationDate,
         representativeRole,
         country,

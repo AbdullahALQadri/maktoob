@@ -32,11 +32,7 @@ extension _RegisterInstitutionFields on _RegisterScreenState {
         child: OutlinedButton.icon(
           key: const Key('register_pick_logo'),
           onPressed: () async {
-            final picked = await ImagePicker().pickImage(
-              source: ImageSource.gallery,
-              maxWidth: 1024,
-              imageQuality: 85,
-            );
+            final picked = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 1024, imageQuality: 85);
             if (picked != null && mounted) _change(() => _logoPath = picked.path);
           },
           icon: Icon(_logoPath == null ? Icons.image_outlined : Icons.check_circle_outline),

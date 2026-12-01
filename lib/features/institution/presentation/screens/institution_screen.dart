@@ -11,6 +11,7 @@ import '../../domain/entities/event_role.dart';
 import '../../domain/entities/institution_entity.dart';
 import '../cubit/institution_cubit.dart';
 import '../cubit/institution_state.dart';
+import '../widgets/institution_conversion_card.dart';
 import '../widgets/institution_verification_widgets.dart';
 import '../widgets/institution_widgets.dart';
 import 'institution_credits_screen.dart';
@@ -118,7 +119,13 @@ class InstitutionScreen extends StatelessWidget {
                     value: institution.legalForm == null ? null : t.translate('institution_legal_form_${institution.legalForm}'),
                   ),
                   InfoRow(label: t.translate('institution_registration_authority'), value: institution.registrationAuthority),
-                  InfoRow(label: t.translate('institution_registration_country'), value: institution.registrationCountry),
+                  InfoRow(
+                    label: t.translate('institution_registration_country'),
+                    value: (t.isEnLocale
+                            ? institution.registrationCountryNames?.en
+                            : institution.registrationCountryNames?.ar) ??
+                        institution.registrationCountry,
+                  ),
                   InfoRow(label: t.translate('institution_registration_date'), value: institution.registrationDate),
                   InfoRow(
                     label: t.translate('institution_representative_role'),
@@ -212,14 +219,15 @@ class InstitutionScreen extends StatelessWidget {
           ],
           ..._inviteCards(context, state, t),
           ..._membershipCards(context, state, t),
-          if (institution == null && overview.pendingInvites.isEmpty && overview.memberships.isEmpty)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(top: AppSpacing.xl),
-              child: Text(
-                t.translate('institution_none'),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMedium.copyWith(color: context.textSecondary),
-              ),
+          // No institution of its own: the request, as the portal offers it.
+          if (institution == null)
+            InstitutionConversionCard(
+              onRequest: state.isBusy
+                  ? null
+                  : () => Navigator.of(context).push(MaterialPageRoute(
+                        settings: const RouteSettings(name: '/r/institution-form'),
+                        builder: (_) => BlocProvider.value(value: cubit, child: const InstitutionProfileFormScreen()),
+                      )),
             ),
         ],
       ),

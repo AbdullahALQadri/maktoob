@@ -56,7 +56,7 @@ class PackageCard extends StatelessWidget {
             SizedBox(height: context.dynamicHeight(0.02)),
             const Divider(),
             SizedBox(height: context.dynamicHeight(0.015)),
-            if (package.features.isNotEmpty) buildFeatures(context),
+            if (package.features.isNotEmpty || package.featuresAr.isNotEmpty) buildFeatures(context),
             if (!isCustom && package.invitationLimit != null)
               buildLimitInfo(context, l),
             if (isCustom && isSelected) buildCustomInput(context, l),
@@ -87,7 +87,7 @@ class PackageCard extends StatelessWidget {
     return BoxDecoration(
       color: isSelected
           ? AppColors.primary.withValues(alpha: 0.1)
-          : Colors.white,
+          : context.cardBg,
       borderRadius: BorderRadius.circular(context.dynamicWidth(0.04)),
       border: Border.all(
         color: isSelected

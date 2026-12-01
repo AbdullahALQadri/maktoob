@@ -119,7 +119,7 @@ class _BottomGenerateBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.cardBg,
         border: Border.all(color: context.borderColor),
       ),
       child: SafeArea(
