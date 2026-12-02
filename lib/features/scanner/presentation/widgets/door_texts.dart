@@ -32,6 +32,8 @@ class DoorTexts {
 
   static String audience(AppLocalizations t, String audience) => t.translate('door_audience_$audience');
 
+  /// A door time is an instant (kept offline, in UTC); the door phone is at
+  /// the venue in Gaza, so its own clock shows Gaza time.
   static String hhmm(DateTime at) {
     final l = at.toLocal();
     return '${l.hour.toString().padLeft(2, '0')}:${l.minute.toString().padLeft(2, '0')}';

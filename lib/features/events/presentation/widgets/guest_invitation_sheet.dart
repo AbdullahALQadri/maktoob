@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../../config/locale/app_localizations.dart';
 import '../../../../core/core.dart';
 import '../../domain/entities/guest_entity.dart';
+import 'confirm_guest_removal.dart';
 
 part 'timeline_row.dart';
 
@@ -208,22 +209,8 @@ class GuestInvitationSheet extends StatelessWidget {
 
 extension on GuestInvitationSheet {
   Future<void> _confirmRemove(BuildContext context, AppLocalizations t) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (d) => AlertDialog(
-        title: Text(t.translate('guest_sheet_remove')),
-        content: Text(t.translate('guest_sheet_remove_confirm').replaceAll('{name}', guest.name)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: Text(t.translate('common_cancel'))),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.red500),
-            onPressed: () => Navigator.pop(d, true),
-            child: Text(t.translate('guest_sheet_remove')),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
+    final confirmed = await confirmGuestRemoval(context, guest.name);
+    if (!confirmed || !context.mounted) return;
     final ok = await onRemove!();
     if (ok && context.mounted) Navigator.pop(context);
   }

@@ -50,7 +50,7 @@ class InstitutionCreditsModel extends InstitutionCreditsEntity {
                 balanceAfter: _int(m['balance_after']),
                 eventId: _intOrNull(m['event_id']),
                 note: _str(m['note']),
-                createdAt: DateTime.tryParse('${m['created_at'] ?? ''}'),
+                createdAt: GazaTime.wallClock(m['created_at']),
               );
             }).toList()
           : const [],

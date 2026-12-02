@@ -1,3 +1,4 @@
+import '../../../../core/utils/gaza_time.dart';
 import '../../../../core/api/paginated_fetch.dart';
 import '../../domain/entities/app_notification.dart';
 
@@ -24,8 +25,9 @@ class AppNotificationModel extends AppNotification {
       body: json['body'] as String? ?? '',
       data: data is Map ? Map<String, dynamic>.from(data) : const {},
       isRead: json['is_read'] as bool? ?? json['read_at'] != null,
+      // Gaza time as the server wrote it (GazaTime), whatever the phone's zone.
       createdAt: json['created_at'] is String
-          ? DateTime.tryParse(json['created_at'] as String)?.toLocal()
+          ? GazaTime.wallClock(json['created_at'])
           : null,
       senderName: sender is Map ? '${sender['name'] ?? ''}' : '',
     );

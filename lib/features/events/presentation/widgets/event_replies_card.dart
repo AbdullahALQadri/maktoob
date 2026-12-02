@@ -21,7 +21,7 @@ class EventRepliesCard extends StatelessWidget {
           responseDeadline: event.rsvpDeadline,
         );
     final deadline = replies.responseDeadline;
-    final sentAt = d?.invitationsSentAt ?? event.invitationsSentAt?.toLocal();
+    final sentAt = d?.invitationsSentAt ?? event.invitationsSentAt;
     String yesNo(bool value) => context.tr(value ? 'common_yes' : 'common_no');
 
     return EventDetailSection(

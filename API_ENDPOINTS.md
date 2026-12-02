@@ -861,3 +861,9 @@ Every generated image (a design background or an editor sticker) is a paid call,
 - `GET /admin/clients/{id}`: each of the latest events carries `invitations_count`.
 - Staff mode: a 401 on a signed-in call ends the staff sign-in on the phone (token forgotten, back to the sign-in screen with "your sign-in ended"). Staff sign-in on another phone ends the previous one (`admin-app` tokens are revoked at login).
 
+
+## 2026-12-02 — statistics, SMS text, resend wait
+
+- `GET /events/{id}/statistics` adds `attending_companions` = the companions the guests who said yes declared (their replies). `attendees` stays the door count (people who came in: guests + companions). The app's "attending (with N companions)" and the door's "N of M expected" read these two, never one from the other.
+- SMS invitation: the guest's name is the invitation's `display_name` (`display_name_en` in English), the link is the whole `/i/{short_url}` URL, and the default text no longer says "open WhatsApp" (`TweetSmsService::DEFAULT_INVITATION_*`; a migration swaps the stored text only where it was still the old default).
+- Resend during the cooldown: 422 `{message, code: resend_blocked}`, the wait in proper Arabic plurals (`invitation_resend_wait`).

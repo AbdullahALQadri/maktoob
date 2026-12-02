@@ -1,3 +1,4 @@
+import '../../../../core/utils/gaza_time.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/utils/app_colors.dart';
 import '../../domain/entities/guest_entity.dart';
@@ -23,7 +24,7 @@ class GuestModel extends GuestEntity {
   });
 
   static DateTime? _date(dynamic v) =>
-      v is String && v.isNotEmpty ? DateTime.tryParse(v)?.toLocal() : null;
+      v is String && v.isNotEmpty ? GazaTime.wallClock(v) : null;
 
   static int _int(dynamic v) =>
       v is int ? v : (v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0);
@@ -93,6 +94,14 @@ class GuestModel extends GuestEntity {
       status: status,
       companions: companions,
       isCheckedIn: isCheckedIn,
+      // Everything the guests tab shows: dropping these made every guest
+      // read "not sent" whatever the server said.
+      invitationUrl: invitationUrl,
+      invitationStatus: invitationStatus,
+      sentAt: sentAt,
+      openedAt: openedAt,
+      respondedAt: respondedAt,
+      checkedInAt: checkedInAt,
     );
   }
 

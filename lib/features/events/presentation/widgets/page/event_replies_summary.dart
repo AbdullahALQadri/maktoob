@@ -16,7 +16,8 @@ class EventRepliesSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = event.invitations;
     final share = total == 0 ? 0.0 : event.responses / total;
-    final companions = (event.attendees - event.attending).clamp(0, 1 << 20);
+    // What the guests who said yes declared (not the door's count).
+    final companions = event.attendingCompanions;
     Widget part(int value, Color color) => Expanded(
       flex: value,
       child: ColoredBox(color: color),

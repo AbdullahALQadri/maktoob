@@ -1,3 +1,4 @@
+import '../../../../core/utils/gaza_time.dart';
 import '../../../../core/utils/venue_text.dart';
 import '../../domain/entities/wizard_results.dart';
 import '../../domain/entities/guest_info.dart';
@@ -47,8 +48,9 @@ WizardDraft? parseDraft(dynamic response, int fallbackId) {
     // `title` / `description` are the unified columns (title_ar is legacy).
     title: (event['title'] ?? event['title_ar'])?.toString(),
     description: event['description']?.toString(),
-    date: DateTime.tryParse('${event['event_date'] ?? ''}'),
-    endDate: DateTime.tryParse('${event['end_date'] ?? ''}'),
+    // The host's day and time in Gaza, as typed (never shifted to UTC).
+    date: GazaTime.wallClock(event['event_date']),
+    endDate: GazaTime.wallClock(event['end_date']),
     typeId: parseInt(event['event_type_id']),
     type: type is Map ? EventTypeJson.fromJson(Map<String, dynamic>.from(type)) : null,
     formValues: values is Map ? values.map((k, v) => MapEntry('$k', v)) : const {},

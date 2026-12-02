@@ -1,3 +1,4 @@
+import '../../../../core/utils/gaza_time.dart';
 import '../../domain/entities/institution_entity.dart';
 
 part 'institution_overview_model.dart';

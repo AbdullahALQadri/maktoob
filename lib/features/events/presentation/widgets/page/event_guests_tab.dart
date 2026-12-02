@@ -5,6 +5,7 @@ import '../../../../../config/locale/l10n_context.dart';
 import '../../../../../core/design/window_size.dart';
 import '../../../../../core/utils/app_colors.dart';
 import '../../../domain/entities/guest_entity.dart';
+import '../confirm_guest_removal.dart';
 import '../../cubit/event_details/event_details_cubit.dart';
 import '../../cubit/event_details/event_details_state.dart';
 import '../../cubit/event_follow_up/event_follow_up_cubit.dart';
@@ -133,7 +134,12 @@ class _EventGuestsTabState extends State<EventGuestsTab> {
                     onRemove: manage ? remove : null,
                   ),
                   onResend: manage ? resend : null,
-                  onRemove: manage ? remove : null,
+                  // The row's menu asks first, as the sheet does.
+                  onRemove: manage
+                      ? () async {
+                          if (await confirmGuestRemoval(context, guest.name)) await remove();
+                        }
+                      : null,
                   onFix: manage ? () => _fix(guest) : null,
                 );
               },

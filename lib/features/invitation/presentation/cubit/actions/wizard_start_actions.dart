@@ -69,8 +69,8 @@ mixin WizardStartActions on Cubit<InvitationState>, WizardDeps, WizardTypeAction
       eventName: draft.title,
       eventDescription: draft.description,
       eventDate: date,
-      eventTime: date == null ? null : TimeOfDay.fromDateTime(date.toLocal()),
-      eventEndTime: end == null ? null : TimeOfDay.fromDateTime(end.toLocal()),
+      eventTime: date == null ? null : TimeOfDay.fromDateTime(date),
+      eventEndTime: end == null ? null : TimeOfDay.fromDateTime(end),
       eventEndDate: end != null && date != null && EventSetupRules.isLaterDay(date, end) ? end : null,
       // The place comes back even without a pin, so it is never asked twice.
       customLocation: pinned || draft.place.isNotEmpty

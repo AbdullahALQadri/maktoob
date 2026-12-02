@@ -1,3 +1,4 @@
+import '../../../../core/utils/date_words.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../config/locale/app_localizations.dart';
@@ -204,7 +205,7 @@ class _DoorStaffEntryScreenState extends State<DoorStaffEntryScreen> {
                       contentPadding: EdgeInsetsDirectional.zero,
                       leading: const Icon(Icons.event_outlined),
                       title: Text(e.title),
-                      subtitle: e.eventDate == null ? null : Text(e.eventDate!.toLocal().toString().substring(0, 16)),
+                      subtitle: e.eventDate == null ? null : Text(context.eventDateLine(e.eventDate!.toLocal())),
                       onTap: () => _run(() => _manager.scannerSession(_scannerToken!, e, _deviceName)),
                     ),
                 ],

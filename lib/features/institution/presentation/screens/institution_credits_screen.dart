@@ -90,7 +90,7 @@ class InstitutionCreditsScreen extends StatelessWidget {
                                   // second column beside it ran off a small phone.
                                   Text(
                                     [
-                                      if (tx.createdAt != null) _date(tx.createdAt!.toLocal()),
+                                      if (tx.createdAt != null) _date(tx.createdAt!),
                                       '${t.translate('institution_credits_after')} ${tx.balanceAfter}',
                                     ].join(' · '),
                                     style: AppTextStyles.caption.copyWith(color: context.textSecondary),

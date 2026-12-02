@@ -102,7 +102,7 @@ class EventsRemoteDataSourceImpl implements EventsRemoteDataSource {
   static Map<String, dynamic> mergeDoorStatistics(Map stats) {
     int n(String k) => stats[k] is num ? (stats[k] as num).toInt() : int.tryParse('${stats[k]}') ?? 0;
     return {
-      for (final k in const ['checked_in', 'checked_in_companions', 'attendees'])
+      for (final k in const ['checked_in', 'checked_in_companions', 'attendees', 'attending_companions'])
         if (stats[k] != null) k: stats[k],
       if (stats['responded'] != null) 'responses': n('responded'),
       if (stats['attending'] != null) 'attending': n('attending'),

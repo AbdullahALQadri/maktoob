@@ -79,6 +79,9 @@ class EventEntity extends Equatable {
   final int checkedInCompanions;
   final int attendees;
 
+  /// The companions the guests who said yes are bringing (their replies).
+  final int attendingCompanions;
+
   /// The caller's role on this event (`my_role`): owner | manager |
   /// door_staff | viewer. Null on older payloads = treat as owner.
   final String? myRole;
@@ -131,6 +134,7 @@ class EventEntity extends Equatable {
     this.invoiceTotal,
     this.checkedInCompanions = 0,
     this.attendees = 0,
+    this.attendingCompanions = 0,
     this.myRole,
     this.allowedChannels = const ['whatsapp'],
     this.invitationsSentAt,
@@ -213,5 +217,6 @@ class EventEntity extends Equatable {
         invoiceTotal,
         checkedInCompanions,
         attendees,
+        attendingCompanions,
       ];
 }
